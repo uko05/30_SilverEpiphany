@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>白銀の城 啓示まとめ｜啓示の能力・属性・入手先の一覧 - うーこの部屋</title>
+<meta name="description" content="白銀の城の啓示（29冊）を、メイン・サブの能力、何属性向きか、ヒルベルトホテル別、キャラのおすすめ順でまとめた一覧。追記22種類の数値も載せています。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="うーこの部屋">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://uko05.github.io/SilverPalace30/">
+<meta property="og:title" content="白銀の城 啓示まとめ｜啓示の能力・属性・入手先の一覧 - うーこの部屋">
+<meta property="og:description" content="白銀の城の啓示（29冊）を、メイン・サブの能力、何属性向きか、ヒルベルトホテル別、キャラのおすすめ順でまとめた一覧。追記22種類の数値も載せています。">
+<meta property="og:image" content="https://uko05.github.io/TopPage00/Image/ogp/30_silverpalace.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@uko_dayo_">
+<link rel="canonical" href="https://uko05.github.io/SilverPalace30/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"白銀の城 啓示まとめ","url":"https://uko05.github.io/SilverPalace30/","description":"白銀の城の啓示（29冊）を、メイン・サブの能力、何属性向きか、ヒルベルトホテル別、キャラのおすすめ順でまとめた一覧。追記22種類の数値も載せています。","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"うーこの部屋","url":"https://uko05.github.io/TopPage00/"}}
+</script>
+<link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/apple-touch-icon.png">
+<link rel="icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/favicon.ico">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <h1>啓示まとめ</h1>
+    <div class="site-footer">
+      <a href="https://x.com/uko_dayo_" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/footer_icon/twitter_image.png" alt="X"></a>
+      <a href="https://t.co/0jAcAV2GJv" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/footer_icon/discord_image.png" alt="Discord"></a>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-t="list">一覧</button>
+    <button data-t="hotel">ホテル</button>
+    <button data-t="table">早見表</button>
+    <button data-t="chars">キャラ</button>
+    <button data-t="tsuiki">追記</button>
+  </nav>
+</header>
+<main>
+  <section id="p-list">
+    <div id="filters"></div>
+    <div class="bar">
+      <span id="count"></span>
+      <label>並び順
+        <select id="sort">
+          <option value="elem">属性</option>
+          <option value="main">メイン能力</option>
+          <option value="sub">サブ能力</option>
+          <option value="chars">おすすめの人数</option>
+        </select>
+      </label>
+      <button id="clear">絞り込みを解除</button>
+    </div>
+    <div id="cards"></div>
+  </section>
+  <section id="p-hotel"></section>
+  <section id="p-table"></section>
+  <section id="p-chars"></section>
+  <section id="p-tsuiki"></section>
+</main>
+  <!-- サイト説明(検索向け) -->
+  <style>
+  .uko-about{max-width:760px;margin:32px auto 24px;padding:0 16px;box-sizing:border-box;text-align:left;font-size:14px;line-height:1.75;color:inherit;-webkit-user-select:text;user-select:text}
+  .uko-about>summary{cursor:pointer;list-style:none;display:inline-block;padding:6px 14px;border:1px solid rgba(128,128,128,.35);border-radius:999px;font-size:13px;opacity:.75}
+  .uko-about>summary:hover{opacity:1}
+  .uko-about>summary::-webkit-details-marker{display:none}
+  .uko-about>summary::before{content:"▶ "}
+  .uko-about[open]>summary::before{content:"▼ "}
+  .uko-about-body{margin-top:12px;padding:16px 20px;border:1px solid rgba(128,128,128,.25);border-radius:12px;background:rgba(128,128,128,.06)}
+  .uko-about h2{font-size:15px;font-weight:bold;margin:14px 0 6px;padding:0;border:0;background:none;color:inherit;text-align:left}
+  .uko-about h2:first-child{margin-top:0}
+  .uko-about p,.uko-about dl{margin:0 0 8px}
+  .uko-about ul,.uko-about ol{margin:0 0 8px;padding-left:1.5em}
+  .uko-about li{margin:2px 0;list-style:revert}
+  .uko-about dt{font-weight:bold;margin-top:6px}
+  .uko-about dd{margin:0 0 4px 1em}
+  .uko-about [hidden]{display:none!important}
+  </style>
+  <details class="uko-about">
+    <summary><span data-uko-lang="ja">このサイトについて</span><span data-uko-lang="en" hidden>About this site</span></summary>
+    <div class="uko-about-body" data-uko-lang="ja"><h2>白銀の城 啓示まとめとは</h2><p>白銀の城の「啓示」（本の形の装備）を、いろいろな方向から見比べられる無料のまとめサイトです。</p><h2>できること</h2><ul><li><b>一覧：</b>何属性向きか、メイン・サブの能力、効果で上がる能力、強くなる人（自分か味方か）、入手先などで絞り込めます。</li><li><b>ホテル：</b>ヒルベルトホテルの3つ（輝ける時代・モダンエイジ・秘密とささやき）ごとに7冊を並べます。持っている本に印を付けて、次に回る場所を決められます。</li><li><b>早見表：</b>メイン×サブ、属性×強くなる人などの表です。</li><li><b>キャラ：</b>キャラごとのおすすめ啓示と、狙いたい追記です。</li><li><b>追記：</b>追記で付く22種類の能力と、段階ごとの数値です。</li></ul><p>「持ってる」の印とメモは、このブラウザの中だけに保存されます。</p><p>このサイトは非公式のファンサイトです。Elementa および『白銀の城』の公式とは関係ありません。</p></div>
+    <div class="uko-about-body" data-uko-lang="en" lang="en" hidden><h2>What is this site?</h2><p>A free reference for the Epiphanies (book-shaped gear) in Silver Palace. Compare all 29 by main and sub stats, the element they suit, Hilbert's Hotel tier, and the characters who use them. Text is in Japanese.</p><h2>What you can do</h2><ul><li><b>List:</b> filter by element, main / sub stat, boosted stat, who benefits, and where to get them.</li><li><b>Hotel:</b> the seven Epiphanies of each Hilbert's Hotel tier, with an "owned" check.</li><li><b>Tables:</b> main × sub stat and more.</li><li><b>Characters:</b> recommended Epiphanies and Addenda per character.</li><li><b>Addenda:</b> all 22 Addendum lines and their values.</li></ul><p>This is an unofficial fan site and is not affiliated with Elementa or Silver Palace.</p></div>
+  </details>
+
+  <script>
+  (function(){
+    // 説明文の日英切り替え。言語ラジオがあるサイトはその選択、ないサイトは共通のlocalStorage('lang')に合わせる
+    var box=document.currentScript.previousElementSibling;
+    function cur(){
+      var r=document.querySelector('input[name="lang"]:checked,input[name="langSelect"]:checked');
+      if(r) return r.value==='en'?'en':'ja';
+      try{return localStorage.getItem('lang')==='en'?'en':'ja';}catch(e){return 'ja';}
+    }
+    function apply(){
+      var l=cur();
+      box.querySelectorAll('[data-uko-lang]').forEach(function(n){n.hidden=n.getAttribute('data-uko-lang')!==l;});
+    }
+    apply();
+    document.addEventListener('change',function(e){if(e.target&&(e.target.name==='lang'||e.target.name==='langSelect'))setTimeout(apply,0);});
+    document.addEventListener('DOMContentLoaded',apply);
+    window.addEventListener('load',apply);
+    new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  })();
+  </script>
+
+<p class="unofficial">非公式のファンサイトです（Elementa・『白銀の城』公式とは関係ありません）。データは攻略サイトをもとにまとめたもので、ゲームの更新で変わることがあります。</p>
+<span id="site-version" class="site-version">v1.05</span>
+<dialog id="dlg"></dialog>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
+</body>
+</html>
