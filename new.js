@@ -109,8 +109,7 @@ function newChar(c) {
   if (!c) return `<p class="note">キャラがいません。</p>`;
   return `<div class="nhead">${pic("キャラ", c.n, "face")}<div class="who2"><h3>${esc(c.n)}</h3><small>★${c.r}</small><small>${elLink(c.e)}</small><small>${esc(c.s)}</small></div>
     <div class="tsbox"><b>狙う追記</b><button class="tsbtn" id="tsopen">追記表</button>
-    <ol class="nts">${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol>
-    <small>攻略サイトのおすすめ順（発売前のテスト版で調べた内容を含む）</small></div></div>
+    <ol class="nts">${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol></div></div>
     <h2>おすすめ啓示</h2>
     <div class="bar top">${modeRadio("mode-n")}</div>
     <div class="ncards">${c.books.map((n, i) => { const b = byName[n], w = mismatch(b, c);
