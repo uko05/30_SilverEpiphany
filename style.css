@@ -104,6 +104,8 @@ input[type=radio]{accent-color:#c99a00;margin-right:3px;vertical-align:-2px}
 .strip .t{font-size:.58rem;color:var(--mute);max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .strip .on .t{color:#aa8800;font-weight:700}
 @media(min-width:640px){.strip .pic{width:80px;height:80px;font-size:26px}.strip .t{font-size:.62rem;max-width:88px}}
+.grp{flex-shrink:0;display:flex;gap:6px;position:relative;border:1px solid #c9c9d2;border-radius:8px;padding:12px 6px 4px;margin:8px 2px 2px}
+.gt{position:absolute;top:-.75em;left:50%;transform:translateX(-50%);background:var(--panel);padding:0 6px;font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;line-height:1.4}
 .scroll-divider{flex-shrink:0;width:6px;height:60px;align-self:center;margin:0 10px;background:var(--c,#666);border-radius:2px}
 .scroll-indicator{position:absolute;top:5px;right:8px;background:rgba(0,0,0,.42);color:#fff;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:10px;pointer-events:none;z-index:3;letter-spacing:.04em}
 .nhead{display:flex;gap:16px;align-items:center;margin-bottom:4px}

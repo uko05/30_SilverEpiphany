@@ -29,7 +29,14 @@ const strip = $("#strip"), outer = $("#strip-outer");
 let single = 0, nItems = 0, raf = false;
 function buildStrip(list) {
   const [key, dir] = MODE[nv.mode], isC = nv.mode === "chara";
-  const one = list.map(x => `<button data-pick="${esc(x.n)}" class="${x.n === nv[key] ? "on" : ""}" title="${esc(x.n)}">${pic(dir, x.n, isC ? "face" : "")}<span class="t">${esc(x.n)}</span></button>`).join("");
+  const btn = x => `<button data-pick="${esc(x.n)}" class="${x.n === nv[key] ? "on" : ""}" title="${esc(x.n)}">${pic(dir, x.n, isC ? "face" : "")}<span class="t">${esc(x.n)}</span></button>`;
+  let one = list.map(btn).join("");
+  // 装備は同じ試練の2つずつを枠で囲み、枠の上に試練の名前を出す
+  if (nv.mode === "set") {
+    const g = [];
+    list.forEach(x => { const last = g[g.length - 1]; if (last && last[0] === x.get) last[1].push(x); else g.push([x.get, [x]]); });
+    one = g.map(([q, xs]) => `<div class="grp"><span class="gt">${esc(q || "試練")}</span>${xs.map(btn).join("")}</div>`).join("");
+  }
   nItems = list.length; single = 0;
   outer.querySelector(".scroll-indicator")?.remove();
   strip.classList.remove("loop");
