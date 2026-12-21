@@ -75,6 +75,37 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-rad
 .mode label{cursor:pointer}
 input[type=radio]{accent-color:#c99a00;margin-right:3px;vertical-align:-2px}
 .sh.full{color:var(--text);font-weight:400;font-size:13px;line-height:1.6}
+/* 新スタイル */
+#styles{border-bottom:1px solid var(--line)}
+#styles button{padding:5px 8px;font-size:13px}
+#modes{border-bottom:1px solid var(--line)}
+#etabs{display:flex}
+#etabs button{flex:1;border:0;background:var(--panel2);color:var(--mute);padding:6px 2px;font-weight:700;font-size:13px;white-space:nowrap}
+#etabs button:hover:not(:disabled){color:var(--text)}
+#etabs button.on{color:#fff;background:var(--c)}
+#etabs button:disabled{opacity:.35;cursor:default}
+.strip{display:flex;gap:4px;overflow-x:auto;padding:6px 10px;border-bottom:2px solid var(--accent);scrollbar-width:thin}
+.strip button{flex:none;width:66px;background:none;border:2px solid transparent;border-radius:8px;padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.strip button:hover{border-color:rgba(255,204,0,.5)}
+.strip button.on{border-color:var(--accent);background:rgba(255,204,0,.12)}
+.strip .pic{width:48px;height:48px;font-size:16px}
+.strip .pic.face{border-radius:50%}
+.strip .t{font-size:11px;color:var(--mute);max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip .on .t{color:var(--deep);font-weight:700}
+.nhead{display:flex;gap:16px;align-items:center;margin-bottom:4px}
+.nhead .pic{width:96px;height:96px;border-radius:50%}
+.nhead h3,.dh h3{margin:0 0 4px;font-size:20px}
+.nhead small{color:var(--mute);font-size:14px}
+.ncards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.rk{font-style:normal;display:inline-block;min-width:1.6em;text-align:center;background:var(--accent);border-radius:4px;font-size:13px;margin-right:6px}
+.ccards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.ccards button{background:var(--panel);border:2px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;gap:10px;text-align:left;align-items:start;line-height:1.45}
+.ccards button:hover{border-color:var(--accent)}
+.ccards small{display:block;font-size:12px;color:var(--mute)}
+.nts li{margin:2px 0}
+#p-new .dh p.sh{margin:6px 0 0}
+.memo{display:block;margin-top:24px;font-size:14px}
+.bar.top .note{margin:0}
 .bar.top{margin-top:0;padding-top:0;border:0}
 .hotels{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 16px;align-items:start}
 .hotel h2{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}

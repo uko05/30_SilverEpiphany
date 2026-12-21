@@ -22,7 +22,7 @@
 </script>
 <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/apple-touch-icon.png">
 <link rel="icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/favicon.ico">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header>
@@ -33,7 +33,19 @@
       <a href="https://t.co/0jAcAV2GJv" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/footer_icon/discord_image.png" alt="Discord"></a>
     </div>
   </div>
-  <nav id="tabs">
+  <nav id="styles" aria-label="表示スタイル">
+    <button data-s="new">新</button>
+    <button data-s="old">旧</button>
+  </nav>
+  <div id="new-head" hidden>
+    <nav id="modes">
+      <button data-m="chara">キャラ</button>
+      <button data-m="book">啓示</button>
+    </nav>
+    <div id="etabs"></div>
+    <div id="strip" class="strip"></div>
+  </div>
+  <nav id="tabs" hidden>
     <button data-t="list">一覧</button>
     <button data-t="hotel">ホテル</button>
     <button data-t="table">早見表</button>
@@ -63,6 +75,7 @@
   <section id="p-table"></section>
   <section id="p-chars"></section>
   <section id="p-tsuiki"></section>
+  <section id="p-new" hidden></section>
 </main>
   <!-- サイト説明(検索向け) -->
   <style>
@@ -110,10 +123,11 @@
   </script>
 
 <p class="unofficial">非公式のファンサイトです（Elementa・『白銀の城』公式とは関係ありません）。データは攻略サイトをもとにまとめたもので、ゲームの更新で変わることがあります。</p>
-<span id="site-version" class="site-version">v1.06</span>
+<span id="site-version" class="site-version">v1.07</span>
 <dialog id="dlg"></dialog>
 <script src="data.js?v=1"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
+<script src="new.js?v=1"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
 </body>
 </html>

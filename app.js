@@ -13,7 +13,7 @@ document.addEventListener("change", e => {
   if (!e.target.name?.startsWith("mode-")) return;
   full = e.target.value === "full";
   localStorage.setItem("sp-keiji-full", full ? "1" : "0");
-  drawList(); drawHotel();
+  drawList(); drawHotel(); drawNew();
   document.querySelector(`[name="${e.target.name}"][value="${e.target.value}"]`)?.focus({ preventScroll: true });
 });
 
@@ -111,7 +111,7 @@ $("#p-hotel").addEventListener("change", e => {
   if (n) {
     const m = { r: 5, k: 0, memo: "", ...mine[n], own: e.target.checked };
     if (m.own || m.memo || m.r !== 5 || m.k) mine[n] = m; else delete mine[n];
-    save(); drawList(); drawChars();
+    save(); drawList(); drawChars(); drawNew();
   }
   drawHotel();
   if (n) document.querySelector(`[data-own="${n}"]`)?.focus({ preventScroll: true });
@@ -183,7 +183,7 @@ function open(n) {
   $(".close", d).onclick = () => d.close();
   upd(); d.showModal();
 }
-$("#dlg").addEventListener("close", () => { drawList(); drawHotel(); drawChars(); });
+$("#dlg").addEventListener("close", () => { drawList(); drawHotel(); drawChars(); drawNew(); });
 $("#dlg").addEventListener("click", e => { if (e.target.id === "dlg") e.target.close(); });
 document.addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (b) open(b.dataset.b); });
 
@@ -195,4 +195,5 @@ function tab(t) {
   history.replaceState(null, "", "#" + t); scrollTo(0, 0);
 }
 $("#tabs").addEventListener("click", e => { if (e.target.dataset.t) tab(e.target.dataset.t); });
-drawList(); drawHotel(); drawTable(); drawChars(); drawTsuiki(); tab(location.hash.slice(1) || "list");
+drawList(); drawHotel(); drawTable(); drawChars(); drawTsuiki();
+// 最初に開くタブは new.js の setStyle が決める
