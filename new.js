@@ -81,7 +81,7 @@ function drawNew(rebuild = true) {
     return `<button data-e="${e}" class="${on ? "on" : ""}" style="--c:${ecol(e)}" aria-pressed="${on}" ${n ? "" : "disabled"}>${e || "ALL"}</button>`;
   }).join("");
   $("#htabs").hidden = isC;
-  $("#htabs").innerHTML = HOTEL3.map(h => `<button data-h="${h}" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${h}</button>`).join("");
+  $("#htabs").innerHTML = HOTEL3.map((h, i) => `<button data-h="${h}" style="--hc:var(--h${i})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${h}</button>`).join("");
   outer.style.setProperty("--c", ecol(nv.e));
   if (rebuild) buildStrip(list, isC);
   else strip.querySelectorAll("[data-pick]").forEach(b => b.classList.toggle("on", b.dataset.pick === nv[key]));
@@ -110,10 +110,10 @@ function newBook(b) {
     <p class="sh">${esc(b.short)}</p></div></div>
     <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd>
     <dt>きっかけ</dt><dd>${b.cond.join("、")}${b.need ? `（${b.need}が必要）` : ""}</dd>
-    <dt>★5の入手先</dt><dd>${b.get ? `ヒルベルトホテル「${b.get}」難易度${b.get === "輝ける時代" ? "IV" : "III"}から` : "ゲーム内に書かれていない"}</dd></dl>
+    <dt>入手方法</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">ヒルベルトホテル「${b.get}」</button>（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : "ゲーム内に書かれていない"}</dd></dl>
     <h2>この啓示がおすすめのキャラ（${users.length}人）</h2>
     <div class="ccards">${users.map(c => { const w = mismatch(b, c);
-      return `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${esc(c.s)}</small><small>おすすめ ${c.books.indexOf(b.n) + 1}番目</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")
+      return `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${esc(c.s)}</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")
       || `<p class="note">ゲーム内でこの啓示をおすすめにしているキャラはいません。</p>`}</div>`;
 }
 
@@ -148,7 +148,9 @@ strip.addEventListener("click", e => {
   nv[nv.mode === "chara" ? "c" : "b"] = b.dataset.pick; drawNew(false); scrollTo(0, 0);
 });
 $("#p-new").addEventListener("click", e => {
-  const b = e.target.closest("[data-gob]"), c = e.target.closest("[data-goc]");
+  const b = e.target.closest("[data-gob]"), c = e.target.closest("[data-goc]"), h = e.target.closest("[data-goh]");
+  // 入手方法のホテル名 → そのホテルのタブへ（属性はALLに戻す）
+  if (h) { nv.h = h.dataset.goh; nv.e = ""; drawNew(); scrollTo(0, 0); return; }
   if (b) go("book", b.dataset.gob); else if (c) go("chara", c.dataset.goc);
 });
 // 画面の幅が変わったら並べ直す（1周で収まるかが変わるため）
