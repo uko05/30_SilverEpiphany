@@ -21,6 +21,8 @@ const BK_SORTED = [...BOOKS].sort((a, b) => sorters.elem(a) - sorters.elem(b));
 const charsOf = e => CH_SORTED.filter(c => !e || c.e === e);
 const booksOf = (e, h = nv.h) => BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || (h === "その他" ? !b.get : b.get === h)));
 const ecol = e => ELEMS.includes(e) ? `var(--${e})` : "#666";
+// 属性名を押すと、その属性のタブにしぼる
+const elLink = e => ELEMS.includes(e) ? `<button class="lk inl" data-goe="${e}" style="color:var(--${e})">${e}</button>` : esc(e);
 const stats = b => `<span class="st"><span><i>メイン</i>${b.main[0]} ${b.main[1]}%</span><span><i>サブ</i>${b.sub[0]} ${b.sub[1]}%</span></span>`;
 
 // ---- 横スクロール（artifactCheck13 と同じ: 3周分並べて端で中央の周へ戻す・ドラッグ・ホイール・位置表示）----
@@ -105,7 +107,10 @@ function drawNew(rebuild = true) {
 
 function newChar(c) {
   if (!c) return `<p class="note">キャラがいません。</p>`;
-  return `<div class="nhead">${pic("キャラ", c.n, "face")}<div><h3>${esc(c.n)}</h3><small>★${c.r}　${el(c.e)}　${esc(c.s)}</small></div></div>
+  return `<div class="nhead">${pic("キャラ", c.n, "face")}<div class="who2"><h3>${esc(c.n)}</h3><small>★${c.r}</small><small>${elLink(c.e)}</small><small>${esc(c.s)}</small></div>
+    <div class="tsbox"><b>狙う追記</b><button class="tsbtn" id="tsopen">追記表</button>
+    <ol class="nts">${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol>
+    <small>攻略サイトのおすすめ順（発売前のテスト版で調べた内容を含む）</small></div></div>
     <h2>おすすめ啓示</h2>
     <div class="bar top">${modeRadio("mode-n")}</div>
     <div class="ncards">${c.books.map((n, i) => { const b = byName[n], w = mismatch(b, c);
@@ -118,8 +123,7 @@ function newChar(c) {
       return `<button class="card" data-gos="${esc(n)}">${pic("装備", n)}
       <span><span class="nm"><i class="rk">${i + 1}</i>${esc(n)}</span>${s.tag ? `<small class="tagl">${s.tag}</small>` : ""}<span class="st">${s.st.slice(1).join("　")}</span>
       <span class="sh${full ? " full" : ""}">${esc(full ? s.eff : s.short)}</span></span></button>`; }).join("")}</div>
-    <h2>狙う追記</h2><p class="note">攻略サイトのおすすめ順です。発売前のテスト版で調べた内容を含みます。</p>
-    <ol class="nts">${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol>`;
+`;
 }
 
 function newBook(b) {
@@ -128,7 +132,7 @@ function newBook(b) {
   return `<div class="dh">${pic("啓示", b.n)}<div><h3>${esc(b.n)}</h3>
     <div class="big">メイン ${b.main[0]} ${b.main[1]}%<br>サブ ${b.sub[0]} ${b.sub[1]}%</div>
     <p class="sh">${esc(b.short)}</p></div></div>
-    <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd>
+    <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${ELEMS.includes(b.fit) ? fitText(b).replace(el(b.fit), elLink(b.fit)) : fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd>
     <dt>きっかけ</dt><dd>${b.cond.join("、")}${b.need ? `（${b.need}が必要）` : ""}</dd>
     <dt>入手方法</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">ヒルベルトホテル「${b.get}」</button>（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : `<button class="lk inl" data-goh="その他">その他</button>：${b.how || "不明（ゲーム内にも攻略サイトにも書かれていない）"}`}</dd></dl>
     <h2>この啓示がおすすめのキャラ（${users.length}人）</h2>
@@ -182,6 +186,15 @@ strip.addEventListener("click", e => {
 $("#p-new").addEventListener("click", e => {
   const b = e.target.closest("[data-gob]"), c = e.target.closest("[data-goc]"), st = e.target.closest("[data-gos]"), h = e.target.closest("[data-goh]");
   // 入手方法のホテル名 → そのホテルのタブへ（属性はALLに戻す）
+  const ge = e.target.closest("[data-goe]");
+  if (ge) { nv.e = ge.dataset.goe; if (nv.mode === "book") nv.h = ""; drawNew(); scrollTo(0, 0); return; }
+  if (e.target.id === "tsopen") {
+    const d = $("#dlg");
+    d.innerHTML = tsuikiHTML() + `<button class="close">閉じる</button>`;
+    $(".close", d).onclick = () => d.close();
+    d.showModal(); d.scrollTop = 0; // 閉じるボタンにフォーカスが行って下までスクロールされるのを戻す
+    return;
+  }
   if (h) { nv.h = h.dataset.goh; nv.e = ""; drawNew(); scrollTo(0, 0); return; }
   if (st) return go("set", st.dataset.gos);
   if (b) go("book", b.dataset.gob); else if (c) go("chara", c.dataset.goc);

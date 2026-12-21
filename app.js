@@ -130,13 +130,15 @@ $("#p-chars").addEventListener("click", e => { const c = e.target.closest("[data
 
 // ---- 追記 ----
 const fmt = v => String(+v.toFixed(2));
-function drawTsuiki() {
+// 追記の表（旧の追記タブと、新のキャラ画面の「追記表」ダイアログで共通）
+function tsuikiHTML() {
   const users = t => CHARS.filter(c => c.tsuiki !== SUP && c.tsuiki.includes(t)).map(c => c.n);
-  $("#p-tsuiki").innerHTML = `<h2>追記で付く能力（22種類）</h2>
+  return `<h2>追記で付く能力（22種類）</h2>
     <p class="note">1冊に4つまで、ランダムで付きます。同じ能力が出ると段階が上がります。付け替えると、それまでの段階は消えます。1回につき残材10個と10,000オンスを使います。</p>
     <div class="scroll"><table><tr><th>能力</th>${[1, 2, 3, 4, 5].map(i => `<th class="num">${i}段階</th>`).join("")}<th>狙うキャラ</th></tr>${TSUIKI.map(([n, v, u, m]) =>
       `<tr><th>${n}</th>${[1, 2, 3, 4, 5].map(i => `<td class="num">${i > m ? "" : "+" + fmt(v * i) + u}</td>`).join("")}<td>${[...users(n), ...(SUP.includes(n) ? ["支援・回復キャラ"] : [])].join("、")}</td></tr>`).join("")}</table></div>`;
 }
+function drawTsuiki() { $("#p-tsuiki").innerHTML = tsuikiHTML(); }
 
 // ---- 詳細 ----
 function open(n) {

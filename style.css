@@ -47,8 +47,9 @@ table{border-collapse:collapse;width:100%}
 th,td{background:var(--panel);border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left;font-size:14px}
 th{background:var(--band);font-weight:700;white-space:nowrap}
 .scroll{overflow-x:auto}
-.lk{display:block;background:none;border:0;padding:2px 0;text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
-.lk:hover{text-decoration-color:var(--deep)}
+/* 押せる文字には必ず下線 */
+.lk{display:block;background:none;border:0;padding:2px 0;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.lk:hover{text-decoration-thickness:2px}
 h2{font-size:15px;margin:28px 0 8px;padding:4px 8px;background:var(--band);border-radius:4px;border-bottom:1px solid var(--line)}h2:first-child{margin-top:4px}
 p.note{color:var(--mute);font-size:13px;margin:4px 0 12px;max-width:70ch}
 .ch{display:grid;grid-template-columns:190px 1fr 250px;gap:8px 20px;padding:14px 0;border-top:1px solid var(--line)}
@@ -60,7 +61,7 @@ p.note{color:var(--mute);font-size:13px;margin:4px 0 12px;max-width:70ch}
 .warn{color:#c23a1e!important}
 ol{margin:0;padding-left:1.4em;font-size:14px}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-dialog{background:var(--panel);color:var(--text);border:0;border-top:4px solid var(--accent);border-radius:10px;width:min(640px,94vw);padding:20px;max-height:90vh;overflow:auto}
+dialog{background:var(--panel);color:var(--text);border:0;border-top:4px solid var(--accent);border-radius:10px;width:min(820px,94vw);padding:20px;max-height:90vh;overflow:auto}
 dialog::backdrop{background:#000a}
 .dh{display:flex;gap:16px}.dh .pic{width:140px;height:140px;font-size:38px}
 .dh h3{margin:0 0 6px;font-size:20px;line-height:1.35}
@@ -108,7 +109,12 @@ input[type=radio]{accent-color:#c99a00;margin-right:3px;vertical-align:-2px}
 .gt{position:absolute;top:-.75em;left:50%;transform:translateX(-50%);background:var(--panel);padding:0 6px;font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;line-height:1.4}
 .scroll-divider{flex-shrink:0;width:6px;height:60px;align-self:center;margin:0 10px;background:var(--c,#666);border-radius:2px}
 .scroll-indicator{position:absolute;top:5px;right:8px;background:rgba(0,0,0,.42);color:#fff;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:10px;pointer-events:none;z-index:3;letter-spacing:.04em}
-.nhead{display:flex;gap:16px;align-items:center;margin-bottom:4px}
+.nhead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:4px}
+.who2 small{display:block;line-height:1.6}
+.tsbox{position:relative;margin-left:16px;min-width:min(340px,100%);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.tsbox>b{display:block;font-size:14px;margin-bottom:4px}
+.tsbox>small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+.tsbtn{position:absolute;top:8px;right:10px;background:var(--accent);border:0;border-radius:6px;padding:3px 12px;font-size:13px;font-weight:700}
 .nhead .pic{width:96px;height:96px;border-radius:50%}
 .nhead h3,.dh h3{margin:0 0 4px;font-size:20px}
 .nhead small{color:var(--mute);font-size:14px}
