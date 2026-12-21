@@ -5,6 +5,17 @@ const KEY = "sp-keiji-v1";
 let mine = {};
 try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { mine = {}; }
 const save = () => localStorage.setItem(KEY, JSON.stringify(mine));
+// 効果の表示: 簡易（ひとこと）/ 詳細（効果の全文）。選んだほうを覚えておく
+let full = localStorage.getItem("sp-keiji-full") === "1";
+const effText = b => esc(full ? b.eff : b.short);
+const modeRadio = nm => `<span class="mode" role="radiogroup" aria-label="効果の表示">効果の表示 <label><input type="radio" name="${nm}" value="short" ${full ? "" : "checked"}>簡易</label><label><input type="radio" name="${nm}" value="full" ${full ? "checked" : ""}>詳細</label></span>`;
+document.addEventListener("change", e => {
+  if (!e.target.name?.startsWith("mode-")) return;
+  full = e.target.value === "full";
+  localStorage.setItem("sp-keiji-full", full ? "1" : "0");
+  drawList(); drawHotel();
+  document.querySelector(`[name="${e.target.name}"][value="${e.target.value}"]`)?.focus({ preventScroll: true });
+});
 
 const byName = Object.fromEntries(BOOKS.map(b => [b.n, b]));
 const subElem = b => ELEMS.find(e => b.sub[0] === e + "ダメージ") || "";
@@ -55,11 +66,12 @@ const sorters = {
 };
 function drawList() {
   const list = BOOKS.filter(b => hit(b)).sort((a, b) => sorters[$("#sort").value](a) - sorters[$("#sort").value](b));
+  $("#mode-l").innerHTML = modeRadio("mode-l");
   $("#count").textContent = `${list.length}冊 / 全${BOOKS.length}冊（所持 ${BOOKS.filter(b => mine[b.n]?.own).length}冊）`;
   $("#cards").innerHTML = list.map(b => `<button class="card" data-b="${esc(b.n)}">${pic("啓示", b.n)}
     <span><span class="nm">${esc(b.n)}${mine[b.n]?.own ? '<span class="own">所持</span>' : ""}</span>
     <span class="st"><span><i>メイン</i>${b.main[0]} ${b.main[1]}%</span><span><i>サブ</i>${b.sub[0]} ${b.sub[1]}%</span></span>
-    <span class="sh">${esc(b.short)}</span></span>
+    <span class="sh${full ? " full" : ""}">${effText(b)}</span></span>
     <span class="tags">${fitText(b)}<br>おすすめ: ${b.users.map(c => esc(c.n)).join("、") || "なし"}</span></button>`).join("")
     || `<p class="note">条件に合う啓示がありません。絞り込みを減らしてください。</p>`;
   document.querySelectorAll("#filters .chip").forEach(c => {
@@ -88,10 +100,10 @@ function drawHotel() {
       ${note ? `<p class="note">${note}。7冊のうち2冊を選べる</p>` : ""}
       <div class="hl">${list.map(b => `<div class="hb${mine[b.n]?.own ? " has" : ""}"><button data-b="${esc(b.n)}">${pic("啓示", b.n, "s")}<span><b>${esc(b.n)}</b>
         <small>${ELEMS.includes(b.fit) ? el(b.fit) + "・" : ""}${b.to === "自分" ? "自分用" : "味方用"}・${b.main[0]} / ${b.sub[0]}</small>
-        <small class="sh">${esc(b.short)}</small><small>${b.users.map(c => esc(c.n)).join("、")}</small></span></button>
+        <small class="sh${full ? " full" : ""}">${effText(b)}</small><small>${b.users.map(c => esc(c.n)).join("、")}</small></span></button>
         <label><input type="checkbox" data-own="${esc(b.n)}" ${mine[b.n]?.own ? "checked" : ""}>持ってる</label></div>`).join("") || `<p class="note">全部持っています</p>`}</div></div>`;
   };
-  $("#p-hotel").innerHTML = `<div class="bar top"><label><input type="checkbox" id="lack" ${lack ? "checked" : ""}> 持ってない啓示だけ見る</label></div><div class="hotels">${HOTELS.map(col).join("")}</div>`;
+  $("#p-hotel").innerHTML = `<div class="bar top"><label><input type="checkbox" id="lack" ${lack ? "checked" : ""}> 持ってない啓示だけ見る</label>${modeRadio("mode-h")}</div><div class="hotels">${HOTELS.map(col).join("")}</div>`;
 }
 $("#p-hotel").addEventListener("change", e => {
   if (e.target.id === "lack") lack = e.target.checked;

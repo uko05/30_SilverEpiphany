@@ -71,6 +71,10 @@ dl{display:grid;grid-template-columns:110px 1fr;gap:6px 12px;margin:14px 0;font-
 dt{color:var(--mute)}dd{margin:0}
 textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;min-height:70px}
 .close{display:block;margin:14px 0 0 auto;background:var(--accent);font-weight:700;border:0;border-radius:6px;padding:6px 18px}
+.mode{display:inline-flex;gap:4px 12px;align-items:center;font-size:14px;flex-wrap:wrap}
+.mode label{cursor:pointer}
+input[type=radio]{accent-color:#c99a00;margin-right:3px;vertical-align:-2px}
+.sh.full{color:var(--text);font-weight:400;font-size:13px;line-height:1.6}
 .bar.top{margin-top:0;padding-top:0;border:0}
 .hotels{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 16px;align-items:start}
 .hotel h2{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
