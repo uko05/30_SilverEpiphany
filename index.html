@@ -22,7 +22,7 @@
 </script>
 <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/apple-touch-icon.png">
 <link rel="icon" href="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/favicon_io/favicon.ico">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header>
@@ -33,51 +33,19 @@
       <a href="https://t.co/0jAcAV2GJv" target="_blank" rel="noopener"><img src="https://cdn.jsdelivr.net/gh/uko05/99_SharedImage@main/00_common/footer_icon/discord_image.png" alt="Discord"></a>
     </div>
   </div>
-  <nav id="styles" aria-label="表示スタイル">
-    <button data-s="new">新</button>
-    <button data-s="old">旧</button>
-  </nav>
-  <div id="new-head" hidden>
+  <div id="new-head">
     <nav id="modes">
       <button data-m="chara">キャラ</button>
-      <button data-m="book">啓示</button>
       <button data-m="set">装備</button>
+      <button data-m="book">啓示</button>
     </nav>
     <div id="etabs"></div>
     <div id="htabs" hidden></div>
     <div id="strip-outer" class="strip-outer"><div id="strip" class="strip"></div></div>
   </div>
-  <nav id="tabs" hidden>
-    <button data-t="list">一覧</button>
-    <button data-t="hotel">ホテル</button>
-    <button data-t="table">早見表</button>
-    <button data-t="chars">キャラ</button>
-    <button data-t="tsuiki">追記</button>
-  </nav>
 </header>
 <main>
-  <section id="p-list">
-    <div id="filters"></div>
-    <div class="bar">
-      <span id="count"></span>
-      <label>並び順
-        <select id="sort">
-          <option value="elem">属性</option>
-          <option value="main">メイン能力</option>
-          <option value="sub">サブ能力</option>
-          <option value="chars">おすすめの人数</option>
-        </select>
-      </label>
-      <button id="clear">絞り込みを解除</button>
-      <span id="mode-l"></span>
-    </div>
-    <div id="cards"></div>
-  </section>
-  <section id="p-hotel"></section>
-  <section id="p-table"></section>
-  <section id="p-chars"></section>
-  <section id="p-tsuiki"></section>
-  <section id="p-new" hidden></section>
+  <section id="p-new"></section>
 </main>
   <!-- サイト説明(検索向け) -->
   <style>
@@ -125,11 +93,10 @@
   </script>
 
 <p class="unofficial">非公式のファンサイトです（Elementa・『白銀の城』公式とは関係ありません）。データは攻略サイトをもとにまとめたもので、ゲームの更新で変わることがあります。</p>
-<span id="site-version" class="site-version">v1.15</span>
+<span id="site-version" class="site-version">v1.16</span>
 <dialog id="dlg"></dialog>
 <script src="data.js?v=3"></script>
-<script src="app.js?v=10"></script>
-<script src="new.js?v=9"></script>
+<script src="app.js?v=11"></script>
 <script src="https://uko05.github.io/TopPage00/shared/sidebar.js"></script>
 </body>
 </html>
