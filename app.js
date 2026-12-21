@@ -1,10 +1,6 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const KEY = "sp-keiji-v1";
-let mine = {};
-try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { mine = {}; }
-const save = () => localStorage.setItem(KEY, JSON.stringify(mine));
 // 効果の表示: 簡易（ひとこと）/ 詳細（効果の全文）。選んだほうを覚えておく
 let full = localStorage.getItem("sp-keiji-full") === "1";
 const effText = b => esc(full ? b.eff : b.short);
@@ -46,8 +42,7 @@ const GROUPS = [
   ["up", "効果で上がる", uniq(BOOKS.flatMap(b => b.up)), b => b.up],
   ["to", "強くなる人", ["自分", "味方"], b => [b.to === "自分" ? "自分" : "味方"]],
   ["cond", "きっかけ", uniq(BOOKS.flatMap(b => b.cond)), b => b.cond],
-  ["get", "入手先", ["輝ける時代", "モダンエイジ", "秘密とささやき", "その他"], b => [b.get || "その他"]],
-  ["own", "所持", ["持ってる", "持ってない"], b => [mine[b.n]?.own ? "持ってる" : "持ってない"]]
+  ["get", "入手先", ["輝ける時代", "モダンエイジ", "秘密とささやき", "その他"], b => [b.get || "その他"]]
 ];
 const sel = Object.fromEntries(GROUPS.map(g => [g[0], new Set()]));
 let q = "";
@@ -67,9 +62,9 @@ const sorters = {
 function drawList() {
   const list = BOOKS.filter(b => hit(b)).sort((a, b) => sorters[$("#sort").value](a) - sorters[$("#sort").value](b));
   $("#mode-l").innerHTML = modeRadio("mode-l");
-  $("#count").textContent = `${list.length}冊 / 全${BOOKS.length}冊（所持 ${BOOKS.filter(b => mine[b.n]?.own).length}冊）`;
+  $("#count").textContent = `${list.length}冊 / 全${BOOKS.length}冊`;
   $("#cards").innerHTML = list.map(b => `<button class="card" data-b="${esc(b.n)}">${pic("啓示", b.n)}
-    <span><span class="nm">${esc(b.n)}${mine[b.n]?.own ? '<span class="own">所持</span>' : ""}</span>
+    <span><span class="nm">${esc(b.n)}</span>
     <span class="st"><span><i>メイン</i>${b.main[0]} ${b.main[1]}%</span><span><i>サブ</i>${b.sub[0]} ${b.sub[1]}%</span></span>
     <span class="sh${full ? " full" : ""}">${effText(b)}</span></span>
     <span class="tags">${fitText(b)}<br>おすすめ: ${b.users.map(c => esc(c.n)).join("、") || "なし"}</span></button>`).join("")
@@ -90,32 +85,17 @@ $("#clear").addEventListener("click", () => { Object.values(sel).forEach(s => s.
 
 // ---- ホテル別 ----
 const HOTELS = [["輝ける時代", "★5は難易度IVから"], ["モダンエイジ", "★5は難易度IIIから"], ["秘密とささやき", "★5は難易度IIIから"], ["", ""]];
-let lack = false;
 function drawHotel() {
   const col = ([h, note]) => {
-    const all = BOOKS.filter(b => b.get === h).sort((a, b) => sorters.elem(a) - sorters.elem(b));
-    const own = all.filter(b => mine[b.n]?.own).length;
-    const list = all.filter(b => !lack || !mine[b.n]?.own);
-    return `<div class="hotel${h ? "" : " other"}"><h2>${h || "ホテルでは出ない啓示"}<span>所持 ${own} / ${all.length}</span></h2>
+    const list = BOOKS.filter(b => b.get === h).sort((a, b) => sorters.elem(a) - sorters.elem(b));
+    return `<div class="hotel${h ? "" : " other"}"><h2>${h || "ホテルでは出ない啓示"}<span>${list.length}冊</span></h2>
       ${note ? `<p class="note">${note}。7冊のうち2冊を選べる</p>` : ""}
-      <div class="hl">${list.map(b => `<div class="hb${mine[b.n]?.own ? " has" : ""}"><button data-b="${esc(b.n)}">${pic("啓示", b.n, "s")}<span><b>${esc(b.n)}</b>
+      <div class="hl">${list.map(b => `<div class="hb"><button data-b="${esc(b.n)}">${pic("啓示", b.n, "s")}<span><b>${esc(b.n)}</b>
         <small>${ELEMS.includes(b.fit) ? el(b.fit) + "・" : ""}${b.to === "自分" ? "自分用" : "味方用"}・${b.main[0]} / ${b.sub[0]}</small>
-        <small class="sh${full ? " full" : ""}">${effText(b)}</small><small>${b.users.map(c => esc(c.n)).join("、")}</small></span></button>
-        <label><input type="checkbox" data-own="${esc(b.n)}" ${mine[b.n]?.own ? "checked" : ""}>持ってる</label></div>`).join("") || `<p class="note">全部持っています</p>`}</div></div>`;
+        <small class="sh${full ? " full" : ""}">${effText(b)}</small><small>${b.users.map(c => esc(c.n)).join("、")}</small></span></button></div>`).join("")}</div></div>`;
   };
-  $("#p-hotel").innerHTML = `<div class="bar top"><label><input type="checkbox" id="lack" ${lack ? "checked" : ""}> 持ってない啓示だけ見る</label>${modeRadio("mode-h")}</div><div class="hotels">${HOTELS.map(col).join("")}</div>`;
+  $("#p-hotel").innerHTML = `<div class="bar top">${modeRadio("mode-h")}</div><div class="hotels">${HOTELS.map(col).join("")}</div>`;
 }
-$("#p-hotel").addEventListener("change", e => {
-  if (e.target.id === "lack") lack = e.target.checked;
-  const n = e.target.dataset.own;
-  if (n) {
-    const m = { r: 5, k: 0, memo: "", ...mine[n], own: e.target.checked };
-    if (m.own || m.memo || m.r !== 5 || m.k) mine[n] = m; else delete mine[n];
-    save(); drawList(); drawChars(); drawNew();
-  }
-  drawHotel();
-  if (n) document.querySelector(`[data-own="${n}"]`)?.focus({ preventScroll: true });
-});
 
 // ---- 早見表 ----
 const lk = b => `<button class="lk" data-b="${esc(b.n)}">${esc(b.n)}</button>`;
@@ -143,7 +123,7 @@ function drawChars() {
   $("#p-chars").innerHTML = `<div class="f"><b>属性</b><div>${["", ...ELEMS].map(e => `<button class="chip ${e === ce ? "on" : ""}" data-ce="${e}" aria-pressed="${e === ce}">${e || "全部"}</button>`).join("")}</div></div>
     <p class="note">啓示はゲーム内のおすすめ順です。追記は攻略サイトのおすすめ順で、発売前のテスト版で調べた内容を含みます。</p>`
     + CHARS.filter(c => !ce || c.e === ce).map(c => `<div class="ch"><div class="who">${pic("キャラ", c.n, "s face")}<div><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${c.s}</small></div></div>
-      <div class="mini">${c.books.map((n, i) => { const b = byName[n], w = mismatch(b, c); return `<button data-b="${esc(n)}">${pic("啓示", n, "s")}<span>${i + 1}. ${esc(n)}${mine[n]?.own ? '<span class="own">所持</span>' : ""}<small>${b.main[0]} / ${b.sub[0]}</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")}</div>
+      <div class="mini">${c.books.map((n, i) => { const b = byName[n], w = mismatch(b, c); return `<button data-b="${esc(n)}">${pic("啓示", n, "s")}<span>${i + 1}. ${esc(n)}<small>${b.main[0]} / ${b.sub[0]}</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")}</div>
       <div><small>狙う追記</small><ol>${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol></div></div>`).join("");
 }
 $("#p-chars").addEventListener("click", e => { const c = e.target.closest("[data-ce]"); if (c) { ce = c.dataset.ce; drawChars(); } });
@@ -159,31 +139,17 @@ function drawTsuiki() {
 }
 
 // ---- 詳細 ----
-const RM = { 5: [1, 1], 4: [.85, .72], 3: [.7, .6], 2: [.6, .48], 1: [.5, .4] };
 function open(n) {
-  const b = byName[n], m = mine[n] || {};
-  const d = $("#dlg");
+  const b = byName[n], d = $("#dlg");
   d.innerHTML = `<div class="dh">${pic("啓示", n)}<div><h3>${esc(n)}</h3>
-    <div class="big" id="vals"></div>
-    <div class="ctl"><label>レア度 <select id="ra">${[5, 4, 3, 2, 1].map(r => `<option value="${r}" ${r == (m.r || 5) ? "selected" : ""}>★${r}</option>`).join("")}</select></label>
-    <label>サブの研究 <select id="re">${[0, 1, 2, 3, 4, 5].map(r => `<option value="${r}" ${r == (m.k || 0) ? "selected" : ""}>+${r}</option>`).join("")}</select></label>
-    <label><input type="checkbox" id="ow" ${m.own ? "checked" : ""}> 持ってる</label></div></div></div>
+    <div class="big">メイン ${b.main[0]} ${b.main[1]}%<br>サブ ${b.sub[0]} ${b.sub[1]}%</div></div></div>
     <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd><dt>きっかけ</dt><dd>${b.cond.join("、")}${b.need ? `（${b.need}が必要）` : ""}</dd>
     <dt>おすすめキャラ</dt><dd>${b.users.map(c => { const w = mismatch(b, c); return `${esc(c.n)}（${el(c.e)}・${c.books.indexOf(n) + 1}番目）${w ? ` <span class="warn">${w}</span>` : ""}`; }).join("<br>")}</dd>
     <dt>★5の入手先</dt><dd>${b.get ? `ヒルベルトホテル「${b.get}」難易度${b.get === "輝ける時代" ? "IV" : "III"}から` : "ゲーム内に書かれていない"}</dd></dl>
-    <label>メモ（付いた追記など）<textarea id="me">${esc(m.memo || "")}</textarea></label><button class="close">閉じる</button>`;
-  const upd = () => {
-    const r = $("#ra").value, k = +$("#re").value;
-    $("#vals").innerHTML = `メイン ${b.main[0]} ${fmt(b.main[1] * RM[r][0])}%<br>サブ ${b.sub[0]} ${fmt(b.sub[1] * RM[r][1] * (1 + .6 * k))}%`;
-    const o = { own: $("#ow").checked, r: +r, k, memo: $("#me").value };
-    if (o.own || o.memo || o.r !== 5 || o.k) mine[n] = o; else delete mine[n];
-    save();
-  };
-  ["ra", "re", "ow", "me"].forEach(i => $("#" + i).addEventListener("input", upd));
+    <button class="close">閉じる</button>`;
   $(".close", d).onclick = () => d.close();
-  upd(); d.showModal();
+  d.showModal();
 }
-$("#dlg").addEventListener("close", () => { drawList(); drawHotel(); drawChars(); drawNew(); });
 $("#dlg").addEventListener("click", e => { if (e.target.id === "dlg") e.target.close(); });
 document.addEventListener("click", e => { const b = e.target.closest("[data-b]"); if (b) open(b.dataset.b); });
 
