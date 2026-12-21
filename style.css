@@ -84,7 +84,7 @@ input[type=radio]{accent-color:#c99a00;margin-right:3px;vertical-align:-2px}
 #etabs button.on{color:#fff;background:var(--c)}
 #etabs button:disabled{opacity:.35;cursor:default}
 /* ホテル3タブ: それぞれの色。選んでいない時は薄い色、選んだら濃い色 */
-#htabs{display:flex;border-top:1px solid var(--line);--h0:#b8860b;--h1:#2a8a8a;--h2:#8a4fa8}
+#htabs{display:flex;border-top:1px solid var(--line);--h0:#b8860b;--h1:#2a8a8a;--h2:#8a4fa8;--h3:#666}
 #htabs button{flex:1;border:0;border-left:1px solid var(--line);background:color-mix(in srgb,var(--hc) 12%,#fff);color:var(--hc);padding:6px 2px;font-size:13px;font-weight:700;white-space:nowrap}
 #htabs button:first-child{border-left:0}
 #htabs button:hover{background:color-mix(in srgb,var(--hc) 22%,#fff)}

@@ -8,12 +8,13 @@ const nv = { style: "new", mode: "chara", e: "", h: "", c: "", b: "" };
 try { Object.assign(nv, JSON.parse(localStorage.getItem(NS)) || {}); } catch (e) { /* 壊れていたら初期値 */ }
 const nsave = () => localStorage.setItem(NS, JSON.stringify(nv));
 const OLD_TABS = ["list", "hotel", "table", "chars", "tsuiki"];
-const HOTEL3 = ["輝ける時代", "モダンエイジ", "秘密とささやき"];
+// 入手方法のタブ: ホテル3つ + その他（ホテルでは出ない啓示）
+const HOTEL3 = ["輝ける時代", "モダンエイジ", "秘密とささやき", "その他"];
 const byChar = Object.fromEntries(CHARS.map(c => [c.n, c]));
 const CH_SORTED = [...CHARS].sort((a, b) => ELEMS.indexOf(a.e) - ELEMS.indexOf(b.e) || b.r - a.r);
 const BK_SORTED = [...BOOKS].sort((a, b) => sorters.elem(a) - sorters.elem(b));
 const charsOf = e => CH_SORTED.filter(c => !e || c.e === e);
-const booksOf = (e, h = nv.h) => BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || b.get === h));
+const booksOf = (e, h = nv.h) => BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || (h === "その他" ? !b.get : b.get === h)));
 const ecol = e => ELEMS.includes(e) ? `var(--${e})` : "#666";
 const stats = b => `<span class="st"><span><i>メイン</i>${b.main[0]} ${b.main[1]}%</span><span><i>サブ</i>${b.sub[0]} ${b.sub[1]}%</span></span>`;
 
@@ -110,7 +111,7 @@ function newBook(b) {
     <p class="sh">${esc(b.short)}</p></div></div>
     <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd>
     <dt>きっかけ</dt><dd>${b.cond.join("、")}${b.need ? `（${b.need}が必要）` : ""}</dd>
-    <dt>入手方法</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">ヒルベルトホテル「${b.get}」</button>（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : "ゲーム内に書かれていない"}</dd></dl>
+    <dt>入手方法</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">ヒルベルトホテル「${b.get}」</button>（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : `<button class="lk inl" data-goh="その他">その他</button>（ゲーム内に書かれていない）`}</dd></dl>
     <h2>この啓示がおすすめのキャラ（${users.length}人）</h2>
     <div class="ccards">${users.map(c => { const w = mismatch(b, c);
       return `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${esc(c.s)}</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")
