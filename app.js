@@ -145,7 +145,7 @@ function open(n) {
     <div class="big">メイン ${b.main[0]} ${b.main[1]}%<br>サブ ${b.sub[0]} ${b.sub[1]}%</div></div></div>
     <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd><dt>きっかけ</dt><dd>${b.cond.join("、")}${b.need ? `（${b.need}が必要）` : ""}</dd>
     <dt>おすすめキャラ</dt><dd>${b.users.map(c => { const w = mismatch(b, c); return `${esc(c.n)}（${el(c.e)}・${c.books.indexOf(n) + 1}番目）${w ? ` <span class="warn">${w}</span>` : ""}`; }).join("<br>")}</dd>
-    <dt>入手方法</dt><dd>${b.get ? `ヒルベルトホテル「${b.get}」（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : "ゲーム内に書かれていない"}</dd></dl>
+    <dt>入手方法</dt><dd>${b.get ? `ヒルベルトホテル「${b.get}」（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : b.how || "不明（ゲーム内にも攻略サイトにも書かれていない）"}</dd></dl>
     <button class="close">閉じる</button>`;
   $(".close", d).onclick = () => d.close();
   d.showModal();

@@ -4,13 +4,18 @@
 // 啓示 : 啓示を選ぶ → その啓示をおすすめにしているキャラが並ぶ（逆引き）
 // 旧スタイル（app.js の5タブ）とは一番上の「新・旧」で切り替える。いずれ新だけにする予定。
 const NS = "sp-keiji-new";
-const nv = { style: "new", mode: "chara", e: "", h: "", c: "", b: "" };
+const nv = { style: "new", mode: "chara", e: "", h: "", c: "", b: "", s: "" };
 try { Object.assign(nv, JSON.parse(localStorage.getItem(NS)) || {}); } catch (e) { /* 壊れていたら初期値 */ }
 const nsave = () => localStorage.setItem(NS, JSON.stringify(nv));
 const OLD_TABS = ["list", "hotel", "table", "chars", "tsuiki"];
 // 入手方法のタブ: ホテル3つ + その他（ホテルでは出ない啓示）
 const HOTEL3 = ["輝ける時代", "モダンエイジ", "秘密とささやき", "その他"];
 const byChar = Object.fromEntries(CHARS.map(c => [c.n, c]));
+const bySet = Object.fromEntries(SETS.map(s => [s.n, s]));
+SETS.forEach(s => { s.users = CHARS.filter(c => c.sets.includes(s.n)).sort((a, b) => a.sets.indexOf(s.n) - b.sets.indexOf(s.n)); });
+// モードごと: 選んでいるものを覚えるキー・画像フォルダ
+const MODE = { chara: ["c", "キャラ"], book: ["b", "啓示"], set: ["s", "装備"] };
+const getText = s => s.get ? `試練「${s.get}」（★5は難易度IVから）` : "試練（どの試練かは調べても分からなかった）";
 const CH_SORTED = [...CHARS].sort((a, b) => ELEMS.indexOf(a.e) - ELEMS.indexOf(b.e) || b.r - a.r);
 const BK_SORTED = [...BOOKS].sort((a, b) => sorters.elem(a) - sorters.elem(b));
 const charsOf = e => CH_SORTED.filter(c => !e || c.e === e);
@@ -22,9 +27,9 @@ const stats = b => `<span class="st"><span><i>メイン</i>${b.main[0]} ${b.main
 const COPIES = 3;
 const strip = $("#strip"), outer = $("#strip-outer");
 let single = 0, nItems = 0, raf = false;
-function buildStrip(list, isC) {
-  const key = isC ? "c" : "b";
-  const one = list.map(x => `<button data-pick="${esc(x.n)}" class="${x.n === nv[key] ? "on" : ""}" title="${esc(x.n)}">${pic(isC ? "キャラ" : "啓示", x.n, isC ? "face" : "")}<span class="t">${esc(x.n)}</span></button>`).join("");
+function buildStrip(list) {
+  const [key, dir] = MODE[nv.mode], isC = nv.mode === "chara";
+  const one = list.map(x => `<button data-pick="${esc(x.n)}" class="${x.n === nv[key] ? "on" : ""}" title="${esc(x.n)}">${pic(dir, x.n, isC ? "face" : "")}<span class="t">${esc(x.n)}</span></button>`).join("");
   nItems = list.length; single = 0;
   outer.querySelector(".scroll-indicator")?.remove();
   strip.classList.remove("loop");
@@ -69,11 +74,12 @@ strip.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preve
 
 function drawNew(rebuild = true) {
   if (nv.style !== "new") return;
-  const isC = nv.mode === "chara", key = isC ? "c" : "b";
+  if (!MODE[nv.mode]) nv.mode = "chara";
+  const isC = nv.mode === "chara", isS = nv.mode === "set", key = MODE[nv.mode][0];
   const tabs = ["", ...ELEMS, ...(isC ? [] : ["共通"])];
   if (!tabs.includes(nv.e)) nv.e = "";
   if (!isC && !booksOf(nv.e).length) nv.e = "";
-  const list = isC ? charsOf(nv.e) : booksOf(nv.e);
+  const list = isC ? charsOf(nv.e) : isS ? SETS : booksOf(nv.e);
   if (!list.some(x => x.n === nv[key])) nv[key] = list[0]?.n || "";
   nsave();
   document.querySelectorAll("#modes button").forEach(b => { const on = b.dataset.m === nv.mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
@@ -81,12 +87,13 @@ function drawNew(rebuild = true) {
     const n = (isC ? charsOf(e) : booksOf(e)).length, on = e === nv.e;
     return `<button data-e="${e}" class="${on ? "on" : ""}" style="--c:${ecol(e)}" aria-pressed="${on}" ${n ? "" : "disabled"}>${e || "ALL"}</button>`;
   }).join("");
-  $("#htabs").hidden = isC;
+  $("#etabs").hidden = isS;
+  $("#htabs").hidden = nv.mode !== "book";
   $("#htabs").innerHTML = HOTEL3.map((h, i) => `<button data-h="${h}" style="--hc:var(--h${i})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${h}</button>`).join("");
   outer.style.setProperty("--c", ecol(nv.e));
-  if (rebuild) buildStrip(list, isC);
+  if (rebuild) buildStrip(list);
   else strip.querySelectorAll("[data-pick]").forEach(b => b.classList.toggle("on", b.dataset.pick === nv[key]));
-  $("#p-new").innerHTML = isC ? newChar(byChar[nv.c]) : newBook(byName[nv.b]);
+  $("#p-new").innerHTML = isC ? newChar(byChar[nv.c]) : isS ? newSet(bySet[nv.s]) : newBook(byName[nv.b]);
 }
 
 function newChar(c) {
@@ -99,6 +106,11 @@ function newChar(c) {
       <span><span class="nm"><i class="rk">${i + 1}</i>${esc(n)}</span>${stats(b)}
       <span class="sh${full ? " full" : ""}">${effText(b)}</span></span>
       <span class="tags">${fitText(b)}${w ? `<br><span class="warn">${w}</span>` : ""}</span></button>`; }).join("")}</div>
+    <h2>おすすめ装備（4部位セット）</h2>
+    <div class="ncards">${c.sets.map((n, i) => { const s = bySet[n];
+      return `<button class="card" data-gos="${esc(n)}">${pic("装備", n)}
+      <span><span class="nm"><i class="rk">${i + 1}</i>${esc(n)}</span><span class="st">${s.st.slice(1).join("　")}</span>
+      <span class="sh${full ? " full" : ""}">${esc(full ? s.eff : s.short)}</span></span></button>`; }).join("")}</div>
     <h2>狙う追記</h2><p class="note">攻略サイトのおすすめ順です。発売前のテスト版で調べた内容を含みます。</p>
     <ol class="nts">${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol>`;
 }
@@ -111,15 +123,27 @@ function newBook(b) {
     <p class="sh">${esc(b.short)}</p></div></div>
     <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd>
     <dt>きっかけ</dt><dd>${b.cond.join("、")}${b.need ? `（${b.need}が必要）` : ""}</dd>
-    <dt>入手方法</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">ヒルベルトホテル「${b.get}」</button>（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : `<button class="lk inl" data-goh="その他">その他</button>（ゲーム内に書かれていない）`}</dd></dl>
+    <dt>入手方法</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">ヒルベルトホテル「${b.get}」</button>（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : `<button class="lk inl" data-goh="その他">その他</button>：${b.how || "不明（ゲーム内にも攻略サイトにも書かれていない）"}`}</dd></dl>
     <h2>この啓示がおすすめのキャラ（${users.length}人）</h2>
     <div class="ccards">${users.map(c => { const w = mismatch(b, c);
       return `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${esc(c.s)}</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")
       || `<p class="note">ゲーム内でこの啓示をおすすめにしているキャラはいません。</p>`}</div>`;
 }
 
+function newSet(s) {
+  if (!s) return `<p class="note">装備がありません。</p>`;
+  return `<div class="dh">${pic("装備", s.n)}<div><h3>${esc(s.n)}</h3>
+    <div class="big">${s.st.join("<br>")}</div>
+    <p class="sh">${esc(s.short)}</p></div></div>
+    <dl><dt>4部位の効果</dt><dd>${esc(s.eff)}</dd><dt>入手方法</dt><dd>${getText(s)}</dd></dl>
+    <p class="note">能力は4部位それぞれの★5の値です。同じ装備を4つそろえると効果が出ます。</p>
+    <h2>この装備がおすすめのキャラ（${s.users.length}人）</h2>
+    <div class="ccards">${s.users.map(c => `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${esc(c.s)}</small></span></button>`).join("")
+      || `<p class="note">ゲーム内でこの装備をおすすめにしているキャラはいません。</p>`}</div>`;
+}
+
 function go(mode, n) {
-  nv.mode = mode; nv[mode === "chara" ? "c" : "b"] = n;
+  nv.mode = mode; nv[MODE[mode][0]] = n;
   if (mode === "book" && !booksOf(nv.e).some(b => b.n === n)) { nv.h = ""; if (!booksOf(nv.e).some(b => b.n === n)) nv.e = ""; }
   if (mode === "chara" && !charsOf(nv.e).some(c => c.n === n)) nv.e = "";
   drawNew(); scrollTo(0, 0);
@@ -146,12 +170,13 @@ $("#etabs").addEventListener("click", e => { const b = e.target.closest("[data-e
 $("#htabs").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { nv.h = nv.h === b.dataset.h ? "" : b.dataset.h; drawNew(); } });
 strip.addEventListener("click", e => {
   const b = e.target.closest("[data-pick]"); if (!b) return;
-  nv[nv.mode === "chara" ? "c" : "b"] = b.dataset.pick; drawNew(false); scrollTo(0, 0);
+  nv[MODE[nv.mode][0]] = b.dataset.pick; drawNew(false); scrollTo(0, 0);
 });
 $("#p-new").addEventListener("click", e => {
-  const b = e.target.closest("[data-gob]"), c = e.target.closest("[data-goc]"), h = e.target.closest("[data-goh]");
+  const b = e.target.closest("[data-gob]"), c = e.target.closest("[data-goc]"), st = e.target.closest("[data-gos]"), h = e.target.closest("[data-goh]");
   // 入手方法のホテル名 → そのホテルのタブへ（属性はALLに戻す）
   if (h) { nv.h = h.dataset.goh; nv.e = ""; drawNew(); scrollTo(0, 0); return; }
+  if (st) return go("set", st.dataset.gos);
   if (b) go("book", b.dataset.gob); else if (c) go("chara", c.dataset.goc);
 });
 // 画面の幅が変わったら並べ直す（1周で収まるかが変わるため）
