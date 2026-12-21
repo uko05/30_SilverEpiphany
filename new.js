@@ -109,7 +109,7 @@ function newChar(c) {
     <h2>おすすめ装備（4部位セット）</h2>
     <div class="ncards">${c.sets.map((n, i) => { const s = bySet[n];
       return `<button class="card" data-gos="${esc(n)}">${pic("装備", n)}
-      <span><span class="nm"><i class="rk">${i + 1}</i>${esc(n)}</span><span class="st">${s.st.slice(1).join("　")}</span>
+      <span><span class="nm"><i class="rk">${i + 1}</i>${esc(n)}</span>${s.tag ? `<small class="tagl">${s.tag}</small>` : ""}<span class="st">${s.st.slice(1).join("　")}</span>
       <span class="sh${full ? " full" : ""}">${esc(full ? s.eff : s.short)}</span></span></button>`; }).join("")}</div>
     <h2>狙う追記</h2><p class="note">攻略サイトのおすすめ順です。発売前のテスト版で調べた内容を含みます。</p>
     <ol class="nts">${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol>`;
@@ -133,7 +133,7 @@ function newBook(b) {
 function newSet(s) {
   if (!s) return `<p class="note">装備がありません。</p>`;
   return `<div class="dh">${pic("装備", s.n)}<div><h3>${esc(s.n)}</h3>
-    <div class="big">${s.st.join("<br>")}</div>
+    ${s.tag ? `<small class="tagl">${s.tag}</small>` : ""}<div class="big">${s.st.join("<br>")}</div>
     <p class="sh">${esc(s.short)}</p></div></div>
     <dl><dt>4部位の効果</dt><dd>${esc(s.eff)}</dd><dt>入手方法</dt><dd>${getText(s)}</dd></dl>
     <p class="note">能力は4部位それぞれの★5の値です。同じ装備を4つそろえると効果が出ます。</p>
