@@ -1,11 +1,19 @@
 "use strict";
-// 白銀の城 啓示まとめ（キャラ／啓示／装備の3モード。artifactCheck13 風）
+// 白銀の城ビルドチェック（キャラ／啓示／装備の3モード。artifactCheck13 風）
 const $ = (s, r = document) => r.querySelector(s);
+// 言語: JP/EN ラジオ（ほかのサイトと共通の localStorage "lang"）。中のキーはずっと日本語で、表示だけ英語にする
+let lang = localStorage.getItem("lang") === "en" ? "en" : "ja";
+const isEN = () => lang === "en";
+const U = (ja, en) => isEN() ? en : ja;
+const T = s => (isEN() && EN.N[s]) || s;
+// "攻撃力 +162" のような能力表記も訳す
+const TS = s => { const m = String(s).match(/^(.+?) (\+.*)$/); return m ? T(m[1]) + " " + m[2] : T(s); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 // 効果の表示: 簡易（ひとこと）/ 詳細（効果の全文）。選んだほうを覚えておく
 let full = localStorage.getItem("sp-keiji-full") === "1";
-const effText = b => esc(full ? b.eff : b.short);
-const modeRadio = nm => `<span class="mode" role="radiogroup" aria-label="効果の表示">効果の表示 <label><input type="radio" name="${nm}" value="short" ${full ? "" : "checked"}>簡易</label><label><input type="radio" name="${nm}" value="full" ${full ? "checked" : ""}>詳細</label></span>`;
+const effOf = x => U(x.eff, EN.EFF[x.n] || x.eff), shortOf = x => U(x.short, EN.SHORT[x.n] || x.short);
+const effText = b => esc(full ? effOf(b) : shortOf(b));
+const modeRadio = nm => `<span class="mode" role="radiogroup" aria-label="${U("効果の表示", "Effect text")}">${U("効果の表示", "Effect text")} <label><input type="radio" name="${nm}" value="short" ${full ? "" : "checked"}>${U("簡易", "Short")}</label><label><input type="radio" name="${nm}" value="full" ${full ? "checked" : ""}>${U("詳細", "Full")}</label></span>`;
 document.addEventListener("change", e => {
   if (!e.target.name?.startsWith("mode-")) return;
   full = e.target.value === "full";
@@ -19,8 +27,8 @@ const subElem = b => ELEMS.find(e => b.sub[0] === e + "ダメージ") || "";
 // 何属性向きか: 効果が属性専用ならその属性。専用でなくてもサブが属性ダメージならその属性が一番得。
 const fit = b => ELEMS.includes(b.effElem) ? b.effElem : subElem(b) || (b.effElem === "同属性" ? "同じ属性でそろえる" : "どの属性でも");
 BOOKS.forEach(b => { b.fit = fit(b); b.users = CHARS.filter(c => c.books.includes(b.n)); });
-const el = e => ELEMS.includes(e) ? `<span class="el" style="color:var(--${e})">${e}</span>` : esc(e);
-const fitText = b => ELEMS.includes(b.fit) ? el(b.fit) + (b.effElem ? "専用" : "向き（他の属性でも効果は出る）") : b.fit;
+const el = e => ELEMS.includes(e) ? `<span class="el" style="color:var(--${e})">${T(e)}</span>` : esc(T(e));
+const fitText = b => ELEMS.includes(b.fit) ? el(b.fit) + (b.effElem ? U("専用", " only") : U("向き（他の属性でも効果は出る）", " recommended (works on other elements too)")) : T(b.fit);
 
 // 画像: images/啓示/名前.png（webp・jpg も可）。なければ頭文字を出す
 function pic(dir, n, cls = "") {
@@ -37,8 +45,8 @@ document.addEventListener("error", e => {
 // 啓示の並び: 属性の順（ELEMS → 同じ属性でそろえる → どの属性でも）
 const FIT_ORDER = [...ELEMS, "同じ属性でそろえる", "どの属性でも"];
 function mismatch(b, c) {
-  if (ELEMS.includes(b.effElem) && b.effElem !== c.e) return `効果は${b.effElem}専用で、このキャラには出ない`;
-  if (subElem(b) && subElem(b) !== c.e) return `サブの${b.sub[0]}は活きない`;
+  if (ELEMS.includes(b.effElem) && b.effElem !== c.e) return U(`効果は${b.effElem}専用で、このキャラには出ない`, `The effect is ${T(b.effElem)} only, so it does not work for this character`);
+  if (subElem(b) && subElem(b) !== c.e) return U(`サブの${b.sub[0]}は活きない`, `The sub stat ${T(b.sub[0])} is wasted`);
   return "";
 }
 
@@ -46,11 +54,12 @@ function mismatch(b, c) {
 const fmt = v => String(+v.toFixed(2));
 // 追記の表（旧の追記タブと、新のキャラ画面の「追記表」ダイアログで共通）
 function tsuikiHTML() {
-  const users = t => CHARS.filter(c => c.tsuiki !== SUP && c.tsuiki.includes(t)).map(c => c.n);
-  return `<h2>追記で付く能力（22種類）</h2>
-    <p class="note">1冊に4つまで、ランダムで付きます。同じ能力が出ると段階が上がります。付け替えると、それまでの段階は消えます。1回につき残材10個と10,000オンスを使います。</p>
-    <div class="scroll"><table><tr><th>能力</th>${[1, 2, 3, 4, 5].map(i => `<th class="num">${i}段階</th>`).join("")}<th>狙うキャラ</th></tr>${TSUIKI.map(([n, v, u, m]) =>
-      `<tr><th>${n}</th>${[1, 2, 3, 4, 5].map(i => `<td class="num">${i > m ? "" : "+" + fmt(v * i) + u}</td>`).join("")}<td>${[...users(n), ...(SUP.includes(n) ? ["支援・回復キャラ"] : [])].join("、")}</td></tr>`).join("")}</table></div>`;
+  const users = t => CHARS.filter(c => c.tsuiki !== SUP && c.tsuiki.includes(t)).map(c => T(c.n));
+  return `<h2>${U("追記で付く能力（22種類）", "Addenda (22 kinds)")}</h2>
+    <p class="note">${U("1冊に4つまで、ランダムで付きます。同じ能力が出ると段階が上がります。付け替えると、それまでの段階は消えます。1回につき残材10個と10,000オンスを使います。",
+      "Up to 4 per Epiphany, drawn at random. Drawing the same stat again raises its level. Rerolling clears the levels you had. Each try costs 10 Surplus Materials and 10,000 Ounces.")}</p>
+    <div class="scroll"><table><tr><th>${U("能力", "Stat")}</th>${[1, 2, 3, 4, 5].map(i => `<th class="num">${U(i + "段階", "Lv " + i)}</th>`).join("")}<th>${U("狙うキャラ", "Characters")}</th></tr>${TSUIKI.map(([n, v, u, m]) =>
+      `<tr><th>${T(n)}</th>${[1, 2, 3, 4, 5].map(i => `<td class="num">${i > m ? "" : "+" + fmt(v * i) + u}</td>`).join("")}<td>${[...users(n), ...(SUP.includes(n) ? [U("支援・回復キャラ", "Support and healer characters")] : [])].join(U("、", ", "))}</td></tr>`).join("")}</table></div>`;
 }
 
 // ---- 画面 ----
@@ -65,15 +74,16 @@ const bySet = Object.fromEntries(SETS.map(s => [s.n, s]));
 SETS.forEach(s => { s.users = CHARS.filter(c => c.sets.includes(s.n)).sort((a, b) => a.sets.indexOf(s.n) - b.sets.indexOf(s.n)); });
 // モードごと: 選んでいるものを覚えるキー・画像フォルダ
 const MODE = { chara: ["c", "キャラ"], book: ["b", "啓示"], set: ["s", "装備"] };
-const getText = s => s.get ? `試練「${s.get}」（★5は難易度IVから）` : "試練（どの試練かは調べても分からなかった）";
+const getText = s => s.get ? U(`試練「${s.get}」（★5は難易度IVから）`, `Gauntlet "${T(s.get)}" (5★ from difficulty IV)`) : U("試練（どの試練かは調べても分からなかった）", "Gauntlet (unknown which one)");
+const tagOf = s => s.tag.split("・").map(T).join(U("・", " · "));
 const CH_SORTED = [...CHARS].sort((a, b) => ELEMS.indexOf(a.e) - ELEMS.indexOf(b.e) || b.r - a.r);
 const BK_SORTED = [...BOOKS].sort((a, b) => FIT_ORDER.indexOf(a.fit) - FIT_ORDER.indexOf(b.fit));
 const charsOf = e => CH_SORTED.filter(c => !e || c.e === e);
 const booksOf = (e, h = nv.h) => BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || (h === "その他" ? !b.get : b.get === h)));
 const ecol = e => ELEMS.includes(e) ? `var(--${e})` : "#666";
 // 属性名を押すと、その属性のタブにしぼる
-const elLink = e => ELEMS.includes(e) ? `<button class="lk inl" data-goe="${e}" style="color:var(--${e})">${e}</button>` : esc(e);
-const stats = b => `<span class="st"><span><i>メイン</i>${b.main[0]} ${b.main[1]}%</span><span><i>サブ</i>${b.sub[0]} ${b.sub[1]}%</span></span>`;
+const elLink = e => ELEMS.includes(e) ? `<button class="lk inl" data-goe="${e}" style="color:var(--${e})">${T(e)}</button>` : esc(T(e));
+const stats = b => `<span class="st"><span><i>${U("メイン", "Main")}</i>${T(b.main[0])} ${b.main[1]}%</span><span><i>${U("サブ", "Sub")}</i>${T(b.sub[0])} ${b.sub[1]}%</span></span>`;
 
 // ---- 横スクロール（artifactCheck13 と同じ: 3周分並べて端で中央の周へ戻す・ドラッグ・ホイール・位置表示）----
 const COPIES = 3;
@@ -81,13 +91,13 @@ const strip = $("#strip"), outer = $("#strip-outer");
 let single = 0, nItems = 0, raf = false;
 function buildStrip(list) {
   const [key, dir] = MODE[nv.mode], isC = nv.mode === "chara";
-  const btn = x => `<button data-pick="${esc(x.n)}" class="${x.n === nv[key] ? "on" : ""}" title="${esc(x.n)}">${pic(dir, x.n, isC ? "face" : "")}<span class="t">${esc(x.n)}</span></button>`;
+  const btn = x => `<button data-pick="${esc(x.n)}" class="${x.n === nv[key] ? "on" : ""}" title="${esc(T(x.n))}">${pic(dir, x.n, isC ? "face" : "")}<span class="t">${esc(T(x.n))}</span></button>`;
   let one = list.map(btn).join("");
   // 装備は同じ試練の2つずつを枠で囲み、枠の上に試練の名前を出す
   if (nv.mode === "set") {
     const g = [];
     list.forEach(x => { const last = g[g.length - 1]; if (last && last[0] === x.get) last[1].push(x); else g.push([x.get, [x]]); });
-    one = g.map(([q, xs]) => `<div class="grp"><span class="gt">${esc(q || "試練")}</span>${xs.map(btn).join("")}</div>`).join("");
+    one = g.map(([q, xs]) => `<div class="grp"><span class="gt">${esc(q ? T(q) : U("試練", "Gauntlet"))}</span>${xs.map(btn).join("")}</div>`).join("");
   }
   nItems = list.length; single = 0;
   outer.querySelector(".scroll-indicator")?.remove();
@@ -143,11 +153,11 @@ function drawNew(rebuild = true) {
   document.querySelectorAll("#modes button").forEach(b => { const on = b.dataset.m === nv.mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   $("#etabs").innerHTML = tabs.map(e => {
     const n = (isC ? charsOf(e) : booksOf(e)).length, on = e === nv.e;
-    return `<button data-e="${e}" class="${on ? "on" : ""}" style="--c:${ecol(e)}" aria-pressed="${on}" ${n ? "" : "disabled"}>${e || "ALL"}</button>`;
+    return `<button data-e="${e}" class="${on ? "on" : ""}" style="--c:${ecol(e)}" aria-pressed="${on}" ${n ? "" : "disabled"}>${e ? T(e) : "ALL"}</button>`;
   }).join("");
   $("#etabs").hidden = isS;
   $("#htabs").hidden = nv.mode !== "book";
-  $("#htabs").innerHTML = HOTEL3.map((h, i) => `<button data-h="${h}" style="--hc:var(--h${i})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${h}</button>`).join("");
+  $("#htabs").innerHTML = HOTEL3.map((h, i) => `<button data-h="${h}" style="--hc:var(--h${i})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${T(h)}</button>`).join("");
   outer.style.setProperty("--c", ecol(nv.e));
   if (rebuild) buildStrip(list);
   else strip.querySelectorAll("[data-pick]").forEach(b => b.classList.toggle("on", b.dataset.pick === nv[key]));
@@ -155,50 +165,52 @@ function drawNew(rebuild = true) {
 }
 
 function newChar(c) {
-  if (!c) return `<p class="note">キャラがいません。</p>`;
-  return `<div class="nhead">${pic("キャラ", c.n, "face")}<div class="who2"><h3>${esc(c.n)}</h3><small>★${c.r}</small><small>${elLink(c.e)}</small><small>${esc(c.s)}</small>${ROLES[c.s] ? `<p class="role">${ROLES[c.s]}</p>` : ""}</div>
-    <div class="tsbox"><b>狙う追記</b><button class="tsbtn" id="tsopen">追記表</button>
-    <ol class="nts">${c.tsuiki.map(t => `<li>${t}</li>`).join("")}</ol></div></div>
-    <h2>おすすめ啓示</h2>
+  if (!c) return `<p class="note">${U("キャラがいません。", "No characters.")}</p>`;
+  const role = U(ROLES[c.s], EN.ROLES[c.s] || ROLES[c.s]);
+  return `<div class="nhead">${pic("キャラ", c.n, "face")}<div class="who2"><h3>${esc(T(c.n))}</h3><small>★${c.r}</small><small>${elLink(c.e)}</small><small>${esc(T(c.s))}</small>${role ? `<p class="role">${role}</p>` : ""}</div>
+    <div class="tsbox"><b>${U("狙う追記", "Target addenda")}</b><button class="tsbtn" id="tsopen">${U("追記表", "Addenda table")}</button>
+    <ol class="nts">${c.tsuiki.map(t => `<li>${T(t)}</li>`).join("")}</ol></div></div>
+    <h2>${U("おすすめ啓示", "Recommended Epiphanies")}</h2>
     <div class="bar top">${modeRadio("mode-n")}</div>
     <div class="ncards">${c.books.map((n, i) => { const b = byName[n], w = mismatch(b, c);
       return `<button class="card" data-gob="${esc(n)}">${pic("啓示", n)}
-      <span><span class="nm"><i class="rk">${i + 1}</i>${esc(n)}</span>${stats(b)}
+      <span><span class="nm"><i class="rk">${i + 1}</i>${esc(T(n))}</span>${stats(b)}
       <span class="sh${full ? " full" : ""}">${effText(b)}</span></span>
       <span class="tags">${fitText(b)}${w ? `<br><span class="warn">${w}</span>` : ""}</span></button>`; }).join("")}</div>
-    <h2>おすすめ装備（4部位セット）</h2>
+    <h2>${U("おすすめ装備（4部位セット）", "Recommended Gear (4-piece sets)")}</h2>
     <div class="ncards">${c.sets.map((n, i) => { const s = bySet[n];
       return `<button class="card" data-gos="${esc(n)}">${pic("装備", n)}
-      <span><span class="nm"><i class="rk">${i + 1}</i>${esc(n)}</span>${s.tag ? `<small class="tagl">${s.tag}</small>` : ""}<span class="st">${s.st.slice(1).join("　")}</span>
-      <span class="sh${full ? " full" : ""}">${esc(full ? s.eff : s.short)}</span></span></button>`; }).join("")}</div>
+      <span><span class="nm"><i class="rk">${i + 1}</i>${esc(T(n))}</span>${s.tag ? `<small class="tagl">${tagOf(s)}</small>` : ""}<span class="st">${s.st.slice(1).map(TS).join("　")}</span>
+      <span class="sh${full ? " full" : ""}">${effText(s)}</span></span></button>`; }).join("")}</div>
 `;
 }
 
 function newBook(b) {
-  if (!b) return `<p class="note">啓示がありません。</p>`;
+  if (!b) return `<p class="note">${U("啓示がありません。", "No Epiphanies.")}</p>`;
   const users = [...b.users].sort((x, y) => x.books.indexOf(b.n) - y.books.indexOf(b.n));
-  return `<div class="dh">${pic("啓示", b.n)}<div><h3>${esc(b.n)}</h3>
-    <div class="big">メイン ${b.main[0]} ${b.main[1]}%<br>サブ ${b.sub[0]} ${b.sub[1]}%</div>
-    <p class="sh">${esc(b.short)}</p></div></div>
-    <dl><dt>効果</dt><dd>${esc(b.eff)}</dd><dt>属性</dt><dd>${ELEMS.includes(b.fit) ? fitText(b).replace(el(b.fit), elLink(b.fit)) : fitText(b)}</dd><dt>強くなる人</dt><dd>${b.to}</dd>
-    <dt>きっかけ</dt><dd>${b.cond.join("、")}${b.need ? `（${b.need}が必要）` : ""}</dd>
-    <dt>入手方法</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">ヒルベルトホテル「${b.get}」</button>（★5は難易度${b.get === "輝ける時代" ? "IV" : "III"}から）` : `<button class="lk inl" data-goh="その他">その他</button>：${b.how || "不明（ゲーム内にも攻略サイトにも書かれていない）"}`}</dd></dl>
-    <h2>この啓示がおすすめのキャラ（${users.length}人）</h2>
+  const dif = b.get === "輝ける時代" ? "IV" : "III";
+  return `<div class="dh">${pic("啓示", b.n)}<div><h3>${esc(T(b.n))}</h3>
+    <div class="big">${U("メイン", "Main")} ${T(b.main[0])} ${b.main[1]}%<br>${U("サブ", "Sub")} ${T(b.sub[0])} ${b.sub[1]}%</div>
+    <p class="sh">${esc(shortOf(b))}</p></div></div>
+    <dl><dt>${U("効果", "Effect")}</dt><dd>${esc(effOf(b))}</dd><dt>${U("属性", "Element")}</dt><dd>${ELEMS.includes(b.fit) ? fitText(b).replace(el(b.fit), elLink(b.fit)) : fitText(b)}</dd><dt>${U("強くなる人", "Who benefits")}</dt><dd>${T(b.to)}</dd>
+    <dt>${U("きっかけ", "Trigger")}</dt><dd>${b.cond.map(T).join(U("、", ", "))}${b.need ? U(`（${b.need}が必要）`, ` (needs ${T(b.need)})`) : ""}</dd>
+    <dt>${U("入手方法", "How to get")}</dt><dd>${b.get ? `<button class="lk inl" data-goh="${b.get}">${U(`ヒルベルトホテル「${b.get}」`, `Hilbert's Hotel: ${T(b.get)}`)}</button>${U(`（★5は難易度${dif}から）`, ` (5★ from difficulty ${dif})`)}` : `<button class="lk inl" data-goh="その他">${T("その他")}</button>${U("：", ": ")}${b.how ? U(b.how, EN.HOW[b.n] || b.how) : U("不明（ゲーム内にも攻略サイトにも書かれていない）", "Unknown (neither the game nor guide sites say)")}`}</dd></dl>
+    <h2>${U(`この啓示がおすすめのキャラ（${users.length}人）`, `Characters it is recommended for (${users.length})`)}</h2>
     <div class="ccards">${users.map(c => { const w = mismatch(b, c);
-      return `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${esc(c.s)}</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")
-      || `<p class="note">ゲーム内でこの啓示をおすすめにしているキャラはいません。</p>`}</div>`;
+      return `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(T(c.n))}</b><small>★${c.r} ${el(c.e)}${U("・", " · ")}${esc(T(c.s))}</small>${w ? `<small class="warn">${w}</small>` : ""}</span></button>`; }).join("")
+      || `<p class="note">${U("ゲーム内でこの啓示をおすすめにしているキャラはいません。", "No character has this Epiphany in the game's recommendations.")}</p>`}</div>`;
 }
 
 function newSet(s) {
-  if (!s) return `<p class="note">装備がありません。</p>`;
-  return `<div class="dh">${pic("装備", s.n)}<div><h3>${esc(s.n)}</h3>
-    ${s.tag ? `<small class="tagl">${s.tag}</small>` : ""}<div class="big">${s.st.join("<br>")}</div>
-    <p class="sh">${esc(s.short)}</p></div></div>
-    <dl><dt>4部位の効果</dt><dd>${esc(s.eff)}</dd><dt>入手方法</dt><dd>${getText(s)}</dd></dl>
-    <p class="note">能力は4部位それぞれの★5の値です。同じ装備を4つそろえると効果が出ます。</p>
-    <h2>この装備がおすすめのキャラ（${s.users.length}人）</h2>
-    <div class="ccards">${s.users.map(c => `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(c.n)}</b><small>★${c.r} ${el(c.e)}・${esc(c.s)}</small></span></button>`).join("")
-      || `<p class="note">ゲーム内でこの装備をおすすめにしているキャラはいません。</p>`}</div>`;
+  if (!s) return `<p class="note">${U("装備がありません。", "No gear.")}</p>`;
+  return `<div class="dh">${pic("装備", s.n)}<div><h3>${esc(T(s.n))}</h3>
+    ${s.tag ? `<small class="tagl">${tagOf(s)}</small>` : ""}<div class="big">${s.st.map(TS).join("<br>")}</div>
+    <p class="sh">${esc(shortOf(s))}</p></div></div>
+    <dl><dt>${U("4部位の効果", "4-piece effect")}</dt><dd>${esc(effOf(s))}</dd><dt>${U("入手方法", "How to get")}</dt><dd>${getText(s)}</dd></dl>
+    <p class="note">${U("能力は4部位それぞれの★5の値です。同じ装備を4つそろえると効果が出ます。", "Stats are the 5★ values of each of the 4 pieces. Wear all 4 pieces of the same set to get the effect.")}</p>
+    <h2>${U(`この装備がおすすめのキャラ（${s.users.length}人）`, `Characters it is recommended for (${s.users.length})`)}</h2>
+    <div class="ccards">${s.users.map(c => `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(T(c.n))}</b><small>★${c.r} ${el(c.e)}${U("・", " · ")}${esc(T(c.s))}</small></span></button>`).join("")
+      || `<p class="note">${U("ゲーム内でこの装備をおすすめにしているキャラはいません。", "No character has this gear in the game's recommendations.")}</p>`}</div>`;
 }
 
 function go(mode, n) {
@@ -223,7 +235,7 @@ $("#p-new").addEventListener("click", e => {
   if (ge) { nv.e = ge.dataset.goe; if (nv.mode === "book") nv.h = ""; drawNew(); scrollTo(0, 0); return; }
   if (e.target.id === "tsopen") {
     const d = $("#dlg");
-    d.innerHTML = tsuikiHTML() + `<button class="close">閉じる</button>`;
+    d.innerHTML = tsuikiHTML() + `<button class="close">${U("閉じる", "Close")}</button>`;
     $(".close", d).onclick = () => d.close();
     d.showModal(); d.scrollTop = 0; // 閉じるボタンにフォーカスが行って下までスクロールされるのを戻す
     return;
@@ -235,4 +247,18 @@ $("#p-new").addEventListener("click", e => {
 // 画面の幅が変わったら並べ直す（1周で収まるかが変わるため）
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawNew, 200); });
 
+// JP/EN ラジオ: 見出し・モードのボタンも切り替えて描き直す
+function applyLang() {
+  document.documentElement.lang = lang;
+  const r = document.querySelector(`input[name="lang"][value="${lang}"]`); if (r) r.checked = true;
+  $("#site-title").textContent = U("白銀の城ビルドチェック", "Silver Palace Build Check");
+  document.querySelectorAll("#modes button").forEach(b => { b.textContent = U(MODE[b.dataset.m][1], { chara: "Characters", set: "Gear", book: "Epiphanies" }[b.dataset.m]); });
+}
+document.addEventListener("change", e => {
+  if (e.target.name !== "lang") return;
+  lang = e.target.value === "en" ? "en" : "ja";
+  localStorage.setItem("lang", lang);
+  applyLang(); drawNew();
+});
+applyLang();
 drawNew();
