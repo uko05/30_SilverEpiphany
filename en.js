@@ -245,7 +245,7 @@ const EN = {
  "HOW": {
   "怒海の白影": "Phase Plan (1★ in phase 1, 2★ in phase 3)",
   "蘇った怪物": "Phase Plan (1★ in phase 2, 2★ in phase 4)",
-  "神父とパン泥棒": "Phase Plan (2★ in phase 6)",
+  "神父とパン泥棒": "Phase Plan (2★ in phase 6), Hilbert's Hotel \"Modern Age\" rewards",
   "通行の代価": "Phase Plan (2★ in phase 5)"
  },
  "ROLES": {
