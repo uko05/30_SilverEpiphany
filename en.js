@@ -243,10 +243,9 @@ const EN = {
   "生まれながらの銀の匙": "Increases the holder's Ultimate Charge Efficiency by 18%. When the holder unleashes their Ultimate, increases the ATK of all characters in the team by 12% for 50s."
  },
  "HOW": {
-  "怒海の白影": "Phase Plan (1★ in phase 1, 2★ in phase 3), Hilbert's Hotel \"Modern Age\" rewards",
-  "蘇った怪物": "Phase Plan (1★ in phase 2, 2★ in phase 4), Hilbert's Hotel \"Modern Age\" rewards",
-  "血塗られた復讐": "Hilbert's Hotel \"Modern Age\" rewards",
-  "神父とパン泥棒": "Phase Plan (2★ in phase 6), Hilbert's Hotel \"Modern Age\" rewards",
+  "怒海の白影": "Phase Plan (1★ in phase 1, 2★ in phase 3)",
+  "蘇った怪物": "Phase Plan (1★ in phase 2, 2★ in phase 4)",
+  "神父とパン泥棒": "Phase Plan (2★ in phase 6)",
   "通行の代価": "Phase Plan (2★ in phase 5)"
  },
  "ROLES": {
