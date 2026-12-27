@@ -149,18 +149,18 @@ function drawNew(rebuild = true) {
   const tabs = ["", ...ELEMS, ...(isC ? [] : ["共通"])];
   if (!tabs.includes(nv.e)) nv.e = "";
   if (!isC && !booksOf(nv.e).length) nv.e = "";
-  if (isC && !charsOf(nv.e).length) nv.i = "";
+  if (nv.e && nv.i) nv.i = ""; // 属性とアイデンティティは組み合わせない（どちらか片方だけ）
   const list = isC ? charsOf(nv.e) : isS ? SETS : booksOf(nv.e);
   if (!list.some(x => x.n === nv[key])) nv[key] = list[0]?.n || "";
   nsave();
   document.querySelectorAll("#modes button").forEach(b => { const on = b.dataset.m === nv.mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   $("#etabs").innerHTML = tabs.map(e => {
-    const n = (isC ? charsOf(e) : booksOf(e)).length, on = e === nv.e;
+    const n = (isC ? charsOf(e, "") : booksOf(e)).length, on = e === nv.e;
     return `<button data-e="${e}" class="${on ? "on" : ""}" style="--c:${ecol(e)}" aria-pressed="${on}" ${n ? "" : "disabled"}>${e ? T(e) : "ALL"}</button>`;
   }).join("");
   $("#etabs").hidden = isS;
   $("#itabs").hidden = !isC;
-  $("#itabs").innerHTML = IDS.map(i => { const on = i === nv.i, n = charsOf(nv.e, i).length; return `<button data-i="${i}" class="${on ? "on" : ""}" aria-pressed="${on}" ${n || on ? "" : "disabled"}>${T(i)}</button>`; }).join("");
+  $("#itabs").innerHTML = IDS.map(i => { const on = i === nv.i, n = charsOf("", i).length; return `<button data-i="${i}" class="${on ? "on" : ""}" aria-pressed="${on}" ${n || on ? "" : "disabled"}>${T(i)}</button>`; }).join("");
   $("#htabs").hidden = nv.mode !== "book";
   $("#htabs").innerHTML = HOTEL3.map((h, i) => `<button data-h="${h}" style="--hc:var(--h${i})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${T(h)}</button>`).join("");
   outer.style.setProperty("--c", ecol(nv.e));
@@ -227,8 +227,8 @@ function go(mode, n) {
 
 
 $("#modes").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) { nv.mode = b.dataset.m; drawNew(); scrollTo(0, 0); } });
-$("#etabs").addEventListener("click", e => { const b = e.target.closest("[data-e]"); if (b) { nv.e = b.dataset.e; drawNew(); } });
-$("#itabs").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { nv.i = nv.i === b.dataset.i ? "" : b.dataset.i; drawNew(); } });
+$("#etabs").addEventListener("click", e => { const b = e.target.closest("[data-e]"); if (b) { nv.e = b.dataset.e; nv.i = ""; drawNew(); } });
+$("#itabs").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { nv.i = nv.i === b.dataset.i ? "" : b.dataset.i; nv.e = ""; drawNew(); } });
 $("#htabs").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { nv.h = nv.h === b.dataset.h ? "" : b.dataset.h; drawNew(); } });
 strip.addEventListener("click", e => {
   const b = e.target.closest("[data-pick]"); if (!b) return;
