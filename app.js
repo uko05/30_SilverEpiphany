@@ -64,7 +64,7 @@ function tsuikiHTML() {
 
 // ---- 画面 ----
 const NS = "sp-keiji-new";
-const nv = { mode: "chara", e: "", h: "", c: "", b: "", s: "" };
+const nv = { mode: "chara", e: "", h: "", i: "", c: "", b: "", s: "" };
 try { Object.assign(nv, JSON.parse(localStorage.getItem(NS)) || {}); } catch (e) { /* 壊れていたら初期値 */ }
 const nsave = () => localStorage.setItem(NS, JSON.stringify(nv));
 // 入手方法のタブ: ホテル3つ + その他（ホテルでは出ない啓示）
@@ -78,7 +78,9 @@ const getText = s => s.get ? U(`試練「${s.get}」（★5は難易度IVから�
 const tagOf = s => s.tag.split("・").map(T).join(U("・", " · "));
 const CH_SORTED = [...CHARS].sort((a, b) => ELEMS.indexOf(a.e) - ELEMS.indexOf(b.e) || b.r - a.r);
 const BK_SORTED = [...BOOKS].sort((a, b) => FIT_ORDER.indexOf(a.fit) - FIT_ORDER.indexOf(b.fit));
-const charsOf = e => CH_SORTED.filter(c => !e || c.e === e);
+// アイデンティティ（キャラタブの2段目）
+const IDS = ["英雄", "守護者", "救世者", "証人", "無法者", "亡者"];
+const charsOf = (e, i = nv.i) => CH_SORTED.filter(c => (!e || c.e === e) && (!i || c.id === i));
 const booksOf = (e, h = nv.h) => BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || (h === "その他" ? !b.get : b.get === h)));
 const ecol = e => ELEMS.includes(e) ? `var(--${e})` : "#666";
 // 属性名を押すと、その属性のタブにしぼる
@@ -147,6 +149,7 @@ function drawNew(rebuild = true) {
   const tabs = ["", ...ELEMS, ...(isC ? [] : ["共通"])];
   if (!tabs.includes(nv.e)) nv.e = "";
   if (!isC && !booksOf(nv.e).length) nv.e = "";
+  if (isC && !charsOf(nv.e).length) nv.i = "";
   const list = isC ? charsOf(nv.e) : isS ? SETS : booksOf(nv.e);
   if (!list.some(x => x.n === nv[key])) nv[key] = list[0]?.n || "";
   nsave();
@@ -156,6 +159,8 @@ function drawNew(rebuild = true) {
     return `<button data-e="${e}" class="${on ? "on" : ""}" style="--c:${ecol(e)}" aria-pressed="${on}" ${n ? "" : "disabled"}>${e ? T(e) : "ALL"}</button>`;
   }).join("");
   $("#etabs").hidden = isS;
+  $("#itabs").hidden = !isC;
+  $("#itabs").innerHTML = IDS.map(i => { const on = i === nv.i, n = charsOf(nv.e, i).length; return `<button data-i="${i}" class="${on ? "on" : ""}" aria-pressed="${on}" ${n || on ? "" : "disabled"}>${T(i)}</button>`; }).join("");
   $("#htabs").hidden = nv.mode !== "book";
   $("#htabs").innerHTML = HOTEL3.map((h, i) => `<button data-h="${h}" style="--hc:var(--h${i})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${T(h)}</button>`).join("");
   outer.style.setProperty("--c", ecol(nv.e));
@@ -167,7 +172,7 @@ function drawNew(rebuild = true) {
 function newChar(c) {
   if (!c) return `<p class="note">${U("キャラがいません。", "No characters.")}</p>`;
   const role = U(ROLES[c.s], EN.ROLES[c.s] || ROLES[c.s]);
-  return `<div class="nhead">${pic("キャラ", c.n, "face")}<div class="who2"><h3>${esc(T(c.n))}</h3><small>★${c.r}</small><small>${elLink(c.e)}</small><small>${esc(T(c.s))}</small>${role ? `<p class="role">${role}</p>` : ""}</div>
+  return `<div class="nhead">${pic("キャラ", c.n, "face")}<div class="who2"><h3>${esc(T(c.n))}</h3><small>★${c.r}</small><small>${elLink(c.e)}</small>${c.id ? `<small>${esc(T(c.id))}</small>` : ""}<small>${esc(T(c.s))}</small>${role ? `<p class="role">${role}</p>` : ""}</div>
     <div class="tsbox"><b>${U("狙う追記", "Target addenda")}</b><button class="tsbtn" id="tsopen">${U("追記表", "Addenda table")}</button>
     <ol class="nts">${c.tsuiki.map(t => `<li>${T(t)}</li>`).join("")}</ol></div></div>
     <h2>${U("おすすめ啓示", "Recommended Epiphanies")}</h2>
@@ -216,13 +221,14 @@ function newSet(s) {
 function go(mode, n) {
   nv.mode = mode; nv[MODE[mode][0]] = n;
   if (mode === "book" && !booksOf(nv.e).some(b => b.n === n)) { nv.h = ""; if (!booksOf(nv.e).some(b => b.n === n)) nv.e = ""; }
-  if (mode === "chara" && !charsOf(nv.e).some(c => c.n === n)) nv.e = "";
+  if (mode === "chara" && !charsOf(nv.e).some(c => c.n === n)) { nv.i = ""; if (!charsOf(nv.e).some(c => c.n === n)) nv.e = ""; }
   drawNew(); scrollTo(0, 0);
 }
 
 
 $("#modes").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) { nv.mode = b.dataset.m; drawNew(); scrollTo(0, 0); } });
 $("#etabs").addEventListener("click", e => { const b = e.target.closest("[data-e]"); if (b) { nv.e = b.dataset.e; drawNew(); } });
+$("#itabs").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { nv.i = nv.i === b.dataset.i ? "" : b.dataset.i; drawNew(); } });
 $("#htabs").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { nv.h = nv.h === b.dataset.h ? "" : b.dataset.h; drawNew(); } });
 strip.addEventListener("click", e => {
   const b = e.target.closest("[data-pick]"); if (!b) return;
