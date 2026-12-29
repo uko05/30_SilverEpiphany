@@ -68,7 +68,8 @@ const nv = { mode: "chara", e: "", h: "", i: "", c: "", b: "", s: "" };
 try { Object.assign(nv, JSON.parse(localStorage.getItem(NS)) || {}); } catch (e) { /* 壊れていたら初期値 */ }
 const nsave = () => localStorage.setItem(NS, JSON.stringify(nv));
 // 入手方法のタブ: ホテル3つ + その他（ホテルでは出ない啓示）
-const HOTEL3 = ["輝ける時代", "モダンエイジ", "秘密とささやき", "その他"];
+const HOTEL3 = ["輝ける時代", "秘密とささやき", "モダンエイジ", "その他"];
+const HCOL = { "輝ける時代": 0, "モダンエイジ": 1, "秘密とささやき": 2, "その他": 3 }; // タブの色はホテルごとに固定
 const byChar = Object.fromEntries(CHARS.map(c => [c.n, c]));
 const bySet = Object.fromEntries(SETS.map(s => [s.n, s]));
 SETS.forEach(s => { s.users = CHARS.filter(c => c.sets.includes(s.n)).sort((a, b) => a.sets.indexOf(s.n) - b.sets.indexOf(s.n)); });
@@ -84,6 +85,8 @@ const charsOf = (e, i = nv.i) => CH_SORTED.filter(c => (!e || c.e === e) && (!i 
 // ホテルのタブを選んだときの並び（ゲーム内の報酬一覧の順）。書いていないホテルはいつもの属性順
 const HOTEL_ORDER = {
   "輝ける時代": ["モーグ街の殺人", "無人島での生存記", "追従と真心", "シンデレラ", "赤い靴", "銀に宿る剣", "最後の一葉"],
+  "秘密とささやき": ["さらば、騎士の時代よ", "死者の帰路", "メドーの理髪師", "虫になった男", "若き男の悩み", "卑劣者の冠", "ダイヤの首飾り"],
+  "モダンエイジ": ["朽ちゆく館の崩壊", "聖騎士の歌", "魔犬の呪い", "死が二人を分かつまで", "雷霆の一撃", "小役人の死", "愛する者を殺せ"],
 };
 const booksOf = (e, h = nv.h) => {
   const list = BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || (h === "その他" ? !b.get : b.get === h)));
@@ -173,7 +176,7 @@ function drawNew(rebuild = true) {
   $("#itabs").hidden = !isC;
   $("#itabs").innerHTML = IDS.map(i => { const on = i === nv.i, n = charsOf("", i).length; return `<button data-i="${i}" class="${on ? "on" : ""}" aria-pressed="${on}" ${n || on ? "" : "disabled"}>${T(i)}</button>`; }).join("");
   $("#htabs").hidden = nv.mode !== "book";
-  $("#htabs").innerHTML = HOTEL3.map((h, i) => `<button data-h="${h}" style="--hc:var(--h${i})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${T(h)}</button>`).join("");
+  $("#htabs").innerHTML = HOTEL3.map(h => `<button data-h="${h}" style="--hc:var(--h${HCOL[h]})" class="${h === nv.h ? "on" : ""}" aria-pressed="${h === nv.h}">${T(h)}</button>`).join("");
   outer.style.setProperty("--c", ecol(nv.e));
   if (rebuild) buildStrip(list);
   else strip.querySelectorAll("[data-pick]").forEach(b => b.classList.toggle("on", b.dataset.pick === nv[key]));
