@@ -81,7 +81,16 @@ const BK_SORTED = [...BOOKS].sort((a, b) => FIT_ORDER.indexOf(a.fit) - FIT_ORDER
 // アイデンティティ（キャラタブの2段目）
 const IDS = ["英雄", "守護者", "救世者", "証人", "無法者", "亡者"];
 const charsOf = (e, i = nv.i) => CH_SORTED.filter(c => (!e || c.e === e) && (!i || c.id === i));
-const booksOf = (e, h = nv.h) => BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || (h === "その他" ? !b.get : b.get === h)));
+// ホテルのタブを選んだときの並び（ゲーム内の報酬一覧の順）。書いていないホテルはいつもの属性順
+const HOTEL_ORDER = {
+  "輝ける時代": ["モーグ街の殺人", "無人島での生存記", "追従と真心", "シンデレラ", "赤い靴", "銀に宿る剣", "最後の一葉"],
+};
+const booksOf = (e, h = nv.h) => {
+  const list = BK_SORTED.filter(b => (!e || (e === "共通" ? !ELEMS.includes(b.fit) : b.fit === e)) && (!h || (h === "その他" ? !b.get : b.get === h)));
+  const order = !e && HOTEL_ORDER[h];
+  if (order) list.sort((x, y) => (order.indexOf(x.n) + 1 || 99) - (order.indexOf(y.n) + 1 || 99));
+  return list;
+};
 const ecol = e => ELEMS.includes(e) ? `var(--${e})` : "#666";
 // 属性名を押すと、その属性のタブにしぼる
 const elLink = e => ELEMS.includes(e) ? `<button class="lk inl" data-goe="${e}" style="color:var(--${e})">${T(e)}</button>` : esc(T(e));
