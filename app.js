@@ -149,13 +149,15 @@ function drawNew(rebuild = true) {
   const tabs = ["", ...ELEMS, ...(isC ? [] : ["共通"])];
   if (!tabs.includes(nv.e)) nv.e = "";
   if (!isC && !booksOf(nv.e).length) nv.e = "";
-  if (nv.e && nv.i) nv.i = ""; // 属性とアイデンティティは組み合わせない（どちらか片方だけ）
+  // 1段目（属性）と2段目（アイデンティティ・入手方法）は組み合わせない（どちらか片方だけ）
+  if (nv.e && nv.i) nv.i = "";
+  if (nv.mode === "book" && nv.e && nv.h) nv.h = "";
   const list = isC ? charsOf(nv.e) : isS ? SETS : booksOf(nv.e);
   if (!list.some(x => x.n === nv[key])) nv[key] = list[0]?.n || "";
   nsave();
   document.querySelectorAll("#modes button").forEach(b => { const on = b.dataset.m === nv.mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
   $("#etabs").innerHTML = tabs.map(e => {
-    const n = (isC ? charsOf(e, "") : booksOf(e)).length, on = e === nv.e;
+    const n = (isC ? charsOf(e, "") : booksOf(e, "")).length, on = e === nv.e;
     return `<button data-e="${e}" class="${on ? "on" : ""}" style="--c:${ecol(e)}" aria-pressed="${on}" ${n ? "" : "disabled"}>${e ? T(e) : "ALL"}</button>`;
   }).join("");
   $("#etabs").hidden = isS;
@@ -227,9 +229,9 @@ function go(mode, n) {
 
 
 $("#modes").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (b) { nv.mode = b.dataset.m; drawNew(); scrollTo(0, 0); } });
-$("#etabs").addEventListener("click", e => { const b = e.target.closest("[data-e]"); if (b) { nv.e = b.dataset.e; nv.i = ""; drawNew(); } });
+$("#etabs").addEventListener("click", e => { const b = e.target.closest("[data-e]"); if (b) { nv.e = b.dataset.e; if (nv.mode === "book") nv.h = ""; else nv.i = ""; drawNew(); } });
 $("#itabs").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) { nv.i = nv.i === b.dataset.i ? "" : b.dataset.i; nv.e = ""; drawNew(); } });
-$("#htabs").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { nv.h = nv.h === b.dataset.h ? "" : b.dataset.h; drawNew(); } });
+$("#htabs").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (b) { nv.h = nv.h === b.dataset.h ? "" : b.dataset.h; nv.e = ""; drawNew(); } });
 strip.addEventListener("click", e => {
   const b = e.target.closest("[data-pick]"); if (!b) return;
   nv[MODE[nv.mode][0]] = b.dataset.pick; drawNew(false); scrollTo(0, 0);
