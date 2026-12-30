@@ -234,7 +234,8 @@ function newSet(s) {
 
 function go(mode, n) {
   nv.mode = mode; nv[MODE[mode][0]] = n;
-  if (mode === "book" && !booksOf(nv.e).some(b => b.n === n)) { nv.h = ""; if (!booksOf(nv.e).some(b => b.n === n)) nv.e = ""; }
+  // 啓示へ飛ぶときは、その啓示が出るホテルのタブを選んだ状態にする
+  if (mode === "book") { const bk = BK_SORTED.find(b => b.n === n); if (bk) { nv.h = bk.get || "その他"; nv.e = ""; } }
   if (mode === "chara" && !charsOf(nv.e).some(c => c.n === n)) { nv.i = ""; if (!charsOf(nv.e).some(c => c.n === n)) nv.e = ""; }
   drawNew(); scrollTo(0, 0);
 }
