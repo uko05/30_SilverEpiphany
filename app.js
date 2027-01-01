@@ -226,7 +226,7 @@ function newSet(s) {
     ${s.tag ? `<small class="tagl">${tagOf(s)}</small>` : ""}<div class="big">${s.st.map(TS).join("<br>")}</div>
     <p class="sh">${esc(shortOf(s))}</p></div></div>
     <dl><dt>${U("4部位の効果", "4-piece effect")}</dt><dd>${esc(effOf(s))}</dd><dt>${U("入手方法", "How to get")}</dt><dd>${getText(s)}</dd></dl>
-    <p class="note">${U("能力は4部位それぞれの★5の値です。同じ装備を4つそろえると効果が出ます。", "Stats are the 5★ values of each of the 4 pieces. Wear all 4 pieces of the same set to get the effect.")}</p>
+    <p class="note">${U("能力は4部位それぞれの★5の、強化していないときの値です。最大まで強化すると2倍になります。同じ装備を4つそろえると効果が出ます。", "Stats are the 5★ values of each of the 4 pieces before upgrading. Fully upgraded, they double. Wear all 4 pieces of the same set to get the effect.")}</p>
     <h2>${U(`この装備がおすすめのキャラ（${s.users.length}人）`, `Characters it is recommended for (${s.users.length})`)}</h2>
     <div class="ccards">${s.users.map(c => `<button data-goc="${esc(c.n)}">${pic("キャラ", c.n, "s face")}<span><b>${esc(T(c.n))}</b><small>★${c.r} ${el(c.e)}${U("・", " · ")}${esc(T(c.s))}</small></span></button>`).join("")
       || `<p class="note">${U("ゲーム内でこの装備をおすすめにしているキャラはいません。", "No character has this gear in the game's recommendations.")}</p>`}</div>`;
