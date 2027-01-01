@@ -39,6 +39,7 @@ table{border-collapse:collapse;width:100%}
 th,td{background:var(--panel);border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left;font-size:14px}
 th{background:var(--band);font-weight:700;white-space:nowrap}
 .scroll{overflow-x:auto}
+.sttab{width:auto;min-width:min(100%,420px);margin:14px 0 0}.sttab td:nth-child(n+2),.sttab th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.sttab td:last-child{font-weight:700}
 /* 押せる文字には必ず下線 */
 .lk{display:block;background:none;border:0;padding:2px 0;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .lk:hover{text-decoration-thickness:2px}
